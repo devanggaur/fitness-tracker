@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>16-Week Fat-Loss &amp; Training Tracker</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Fat-Loss Tracker" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #111827;
+      --border: #1f2937;
+      --card-border: #243041;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('fatloss_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[var(--muted-foreground)] mb-1">
+          <span>34M · 5&apos;10&quot; (177.8 cm) · Eggetarian</span>
+          <span>•</span>
+          <span>Mon &amp; Fri Badminton + Tue–Thu Gym</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          Fat-Loss Blueprint &amp; Daily Weight Tracker
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Latest: <strong id="hdr-latest" class="text-[var(--foreground)] font-mono">92.85 kg</strong>
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Goal: <strong class="text-[var(--success)] font-mono">76–79 kg</strong>
+        </span>
+        <button id="btn-theme-toggle" type="button" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer font-medium">
+          ☀ / ☾ Theme
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button data-tab="log" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+        1. Daily Weight Log
+      </button>
+      <button data-tab="workout" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">
+        2. 5-Day Workouts &amp; Visuals
+      </button>
+      <button data-tab="diet" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">
+        3. Eggetarian Meal Builder
+      </button>
+      <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">
+        4. Ideal Weight &amp; Pace
+      </button>
+      <button data-tab="guardrails" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">
+        5. Guardrails
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: DAILY WEIGHT & WORKOUT LOG ==================== -->
+    <section id="tab-log" class="tab-panel space-y-5">
+
+      <!-- Live KPI Summary -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Latest Weight</div>
+          <div id="log-kpi-latest" class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">92.85 kg</div>
+          <div id="log-kpi-delta" class="text-xs text-[var(--muted-foreground)]">Baseline · Dec 15</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">7-Day Average</div>
+          <div id="log-kpi-avg" class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">92.85 kg</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Smooths daily water shifts</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">This Week&apos;s Adherence</div>
+          <div id="log-kpi-week" class="text-xl font-bold font-mono tabular-nums text-[var(--success)]">0 / 5</div>
+          <div id="log-kpi-missed" class="text-xs text-[var(--muted-foreground)]">0 missed logged</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">To Ideal Target (78 kg)</div>
+          <div id="log-kpi-rem" class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">14.85 kg</div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--background)] overflow-hidden mt-1">
+            <div id="log-kpi-bar" class="h-full rounded-full" style="background: var(--success); width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Check-in Entry Form -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Log Daily Weight &amp; Workout</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Log after your workout, in the morning, or even on a missed workout day to keep your trend accurate.</p>
+          </div>
+          <span id="form-mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
+            Saves locally in browser
+          </span>
+        </div>
+
+        <form id="daily-log-form" class="space-y-4">
+          <!-- Status Selector Pills -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-medium text-[var(--muted-foreground)] block">Workout Status</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-status="completed" class="status-pill px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]">
+                ✓ Completed Workout
+              </button>
+              <button type="button" data-status="missed" class="status-pill px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition-colors bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--card-border)]">
+                ✕ Missed Workout
+              </button>
+              <button type="button" data-status="rest" class="status-pill px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition-colors bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--card-border)]">
+                ☾ Rest Day
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="inp-date" class="text-xs text-[var(--muted-foreground)] block mb-1">Date</label>
+              <input id="inp-date" type="date" required class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+            <div>
+              <label for="inp-weight" class="text-xs text-[var(--muted-foreground)] block mb-1">Weight (kg) *</label>
+              <input id="inp-weight" type="number" step="0.05" min="40" max="200" placeholder="e.g. 92.20" required class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+            <div>
+              <label for="inp-timing" class="text-xs text-[var(--muted-foreground)] block mb-1">Weigh-In Timing</label>
+              <select id="inp-timing" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]">
+                <option value="Post-Workout">Post-Workout</option>
+                <option value="Morning Fasted">Morning Fasted</option>
+                <option value="Evening">Evening</option>
+              </select>
+            </div>
+            <div id="session-wrap">
+              <label for="inp-session" class="text-xs text-[var(--muted-foreground)] block mb-1">Session Completed</label>
+              <select id="inp-session" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]">
+                <option value="Mon · Badminton #1">Mon · Badminton #1</option>
+                <option value="Tue · Upper Strength">Tue · Upper Strength</option>
+                <option value="Wed · Lower &amp; Power">Wed · Lower &amp; Power</option>
+                <option value="Thu · Upper Hypertrophy">Thu · Upper Hypertrophy</option>
+                <option value="Fri · Badminton #2">Fri · Badminton #2</option>
+                <option value="Bonus Gym / Cardio">Bonus Gym / Cardio</option>
+              </select>
+            </div>
+            <div id="missed-wrap" class="hidden">
+              <label for="inp-reason" class="text-xs text-[var(--muted-foreground)] block mb-1">Missed Reason</label>
+              <select id="inp-reason" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]">
+                <option value="Busy / Work">Busy / Work</option>
+                <option value="Soreness / Fatigue">Soreness / Fatigue</option>
+                <option value="Travel / Social">Travel / Social</option>
+                <option value="Sick / Minor Pain">Sick / Minor Pain</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Optional Extra Tracking -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="inp-steps" class="text-xs text-[var(--muted-foreground)] block mb-1">Steps (optional)</label>
+              <input id="inp-steps" type="number" step="100" min="0" placeholder="e.g. 9500" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+            <div>
+              <label for="inp-cals" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories / Protein (optional)</label>
+              <input id="inp-cals" type="text" placeholder="e.g. 1950 kcal · 160g P" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+            <div>
+              <label for="inp-notes" class="text-xs text-[var(--muted-foreground)] block mb-1">Notes (optional)</label>
+              <input id="inp-notes" type="text" placeholder="Energy, pull-up reps, sleep..." class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2">
+              <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+                Save Daily Entry
+              </button>
+              <button type="button" id="btn-cancel-edit" class="hidden px-3 py-2 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                Cancel Edit
+              </button>
+            </div>
+            <span id="log-toast" class="text-xs font-medium text-[var(--success)]"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Actual vs. Target Progress Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Actual Weight vs. 16-Week Target</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Solid dots show logged check-ins (green = workout done, amber = missed workout, blue = baseline/rest) against your 0.85 kg/wk target curve.</p>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <svg id="log-chart-svg" viewBox="0 0 720 240" class="w-full min-w-[480px] h-auto block" role="img" aria-label="Logged weight progress chart"></svg>
+        </div>
+      </div>
+
+      <!-- History Table + Export / Backup -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Check-In History</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="btn-export-csv" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] cursor-pointer">Export CSV</button>
+            <button type="button" id="btn-export-json" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] cursor-pointer">Backup JSON</button>
+            <label class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] cursor-pointer">
+              Restore JSON
+              <input id="inp-import-json" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Date</th>
+                <th class="py-2 px-2.5 font-medium">Weight</th>
+                <th class="py-2 px-2.5 font-medium">Status</th>
+                <th class="py-2 px-2.5 font-medium">Workout / Reason</th>
+                <th class="py-2 px-2.5 font-medium">Details</th>
+                <th class="py-2 pl-2.5 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="log-history-body" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 5-DAY WORKOUT ROUTINE + VISUALS + VIDEOS ==================== -->
+    <section id="tab-workout" class="tab-panel hidden space-y-5">
+
+      <!-- Schedule Overview -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">5-Day Schedule Built Around Monday &amp; Friday Badminton</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Lower body sits on Wednesday (48h from both badminton days) so your legs stay fresh and explosive on court.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] font-mono self-start sm:self-auto">
+            Daily NEAT: 8,000–10,000 steps
+          </span>
+        </div>
+
+        <!-- Day Pills -->
+        <div id="day-tabs" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-1"></div>
+      </div>
+
+      <!-- Active Day Visual Poster + Exercise Table -->
+      <div id="day-detail" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4"></div>
+
+      <!-- Weekend & Recovery Notes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs">
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">Why This Split Protects Your Badminton Game</h3>
+          <p class="text-[var(--muted-foreground)]">Placing Heavy Lower Body on Wednesday gives your quads, hamstrings, and calves a full 48 hours after Monday&apos;s match and a full 48 hours before Friday&apos;s match. Thursday&apos;s upper-body hypertrophy &amp; calisthenics keeps legs completely fresh.</p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs">
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">Strength Progression While Cutting</h3>
+          <p class="text-[var(--muted-foreground)]">Keep compound weights heavy (RPE 8–9) to signal your body to keep muscle. As weight drops from 92.85 kg toward 78 kg, your pull-up and push-up reps will jump rapidly — add a dip belt or slower 3-sec eccentrics once you clear 12 clean reps.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EGGETARIAN MEAL BUILDER ==================== -->
+    <section id="tab-diet" class="tab-panel hidden space-y-5">
+
+      <!-- Live Macro Summary Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Interactive Daily Eggetarian Meal Plan</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Pick one option per meal slot below to customize your day and verify calories &amp; protein live.</p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
+            Target: <strong class="text-[var(--foreground)] font-mono">1,900–2,000 kcal</strong> · <strong class="text-[var(--success)] font-mono">155–165 g P</strong>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Selected Calories</div>
+            <div id="tot-cal" class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">1,883 kcal</div>
+            <div id="tot-cal-note" class="text-xs text-[var(--success)]">On target</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Protein</div>
+            <div id="tot-pro" class="text-lg font-bold font-mono tabular-nums text-[var(--success)]">161 g</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Goal: 155–165 g</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Carbs</div>
+            <div id="tot-carb" class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">147 g</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Goal: 150–195 g</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">Fats</div>
+            <div id="tot-fat" class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">56 g</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Goal: 50–62 g</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[var(--background)] border border-[var(--card-border)]">
+            <div id="bar-pro" class="h-full" style="background: var(--chart-2); width: 35%"></div>
+            <div id="bar-carb" class="h-full" style="background: var(--chart-1); width: 35%"></div>
+            <div id="bar-fat" class="h-full" style="background: var(--chart-3); width: 30%"></div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-2)"></span>Protein <span id="pct-pro" class="font-mono">35%</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-1)"></span>Carbs <span id="pct-carb" class="font-mono">35%</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-3)"></span>Fats <span id="pct-fat" class="font-mono">30%</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="meal-slots" class="space-y-4"></div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+        <h3 class="text-sm font-semibold text-[var(--foreground)]">High-Impact Fat-Loss Rules for Indian Eggetarian Meals</h3>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)] list-none p-0 m-0">
+          <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <strong class="text-[var(--foreground)]">Measure oil by the teaspoon:</strong> Cap cooking oil/ghee at 3–4 tsp/day total. Free-pouring adds 250–400 invisible kcal fast.
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <strong class="text-[var(--foreground)]">Swap full-fat paneer:</strong> Use low-fat paneer, extra-firm tofu, or 0% Greek yogurt (dahi). Saves ~250 kcal/day with more protein.
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <strong class="text-[var(--foreground)]">Fuel Mon &amp; Fri badminton:</strong> Add +100–150 kcal clean carbs (1 extra banana or 50 g oats) before long matches without hurting weekly fat loss.
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <strong class="text-[var(--foreground)]">Zero liquid calories:</strong> Skip sugary drinks, juices, biscuits, and namkeen; keep chai/coffee sugar-free with measured milk.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: IDEAL WEIGHT & TRAJECTORY ==================== -->
+    <section id="tab-overview" class="tab-panel hidden space-y-5">
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Baseline / True BMI</div>
+          <div class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">92.85 kg</div>
+          <div class="text-xs text-[var(--warning)]">BMI 29.4 at 5&apos;10&quot; (scale had ~5&apos;9&quot;)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Ideal Athletic Weight</div>
+          <div class="text-xl font-bold font-mono tabular-nums text-[var(--success)]">76–79 kg</div>
+          <div class="text-xs text-[var(--muted-foreground)]">14–16% BF · Visceral Fat ≤ 8</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Muscle Mass Advantage</div>
+          <div class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">64.72 kg</div>
+          <div class="text-xs text-[var(--muted-foreground)]">68.19 kg FFM · Protect w/ protein</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Daily Target Budget</div>
+          <div id="kpi-cals" class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">1,920 kcal</div>
+          <div class="text-xs text-[var(--muted-foreground)]">160 g Protein · 8–10k steps</div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Projected Fat-Loss Pace Simulator</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Adjust weekly pace to see daily calories, 2-month milestone, and weeks to 78 kg.</p>
+          </div>
+          <div class="flex items-center gap-3 min-w-0">
+            <label for="pace-slider" class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">Weekly Pace:</label>
+            <input id="pace-slider" type="range" min="0.60" max="1.00" step="0.05" value="0.85" class="accent-[var(--primary)] w-28 sm:w-36 cursor-pointer" />
+            <span id="pace-label" class="text-xs font-mono font-semibold text-[var(--foreground)] whitespace-nowrap">0.85 kg/wk</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+            <div class="text-[var(--muted-foreground)]">Daily Calorie Target</div>
+            <div id="sim-cals" class="text-sm font-bold font-mono mt-0.5 text-[var(--foreground)]">1,920 kcal</div>
+            <div id="sim-deficit" class="text-[var(--muted-foreground)]">~880 kcal deficit</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+            <div class="text-[var(--muted-foreground)]">At 8 Weeks (2 Mos)</div>
+            <div id="sim-w8" class="text-sm font-bold font-mono mt-0.5 text-[var(--foreground)]">84.9 kg</div>
+            <div id="sim-w8-bf" class="text-[var(--muted-foreground)]">~20.5% body fat</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+            <div class="text-[var(--muted-foreground)]">At 12 Weeks (3 Mos)</div>
+            <div id="sim-w12" class="text-sm font-bold font-mono mt-0.5 text-[var(--foreground)]">81.5 kg</div>
+            <div id="sim-w12-bf" class="text-[var(--muted-foreground)]">~17.8% body fat</div>
+          </div>
+          <div class="rounded-lg bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+            <div class="text-[var(--muted-foreground)]">Reach 78 kg Target</div>
+            <div id="sim-eta" class="text-sm font-bold font-mono mt-0.5 text-[var(--success)]">~16 weeks</div>
+            <div class="text-[var(--muted-foreground)]">~15% BF · Ideal lean</div>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg id="traj-svg" viewBox="0 0 720 250" class="w-full min-w-[480px] h-auto block" role="img" aria-label="Projected weekly weight trajectory"></svg>
+        </div>
+
+        <div id="pace-advisory" class="text-xs rounded-lg bg-[var(--background)] border border-[var(--card-border)] px-3 py-2 text-[var(--muted-foreground)]"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Why 76–79 kg Is Your Ideal Weight (Not Just Generic BMI)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[520px]">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Benchmark (5&apos;10&quot; / 177.8 cm)</th>
+                <th class="py-2 px-3 font-medium">Weight Range</th>
+                <th class="py-2 px-3 font-medium">Est. Body Fat</th>
+                <th class="py-2 pl-3 font-medium">Takeaway for You</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-[var(--foreground)]">South Asian Clinical BMI (&lt;23.0)</td>
+                <td class="py-2.5 px-3 font-mono">≤ 72.7 kg</td>
+                <td class="py-2.5 px-3 font-mono">~10–12%</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Built for sedentary averages; with 64.7 kg muscle, this is very shredded.</td>
+              </tr>
+              <tr class="bg-[var(--background)]">
+                <td class="py-2.5 pr-3 font-semibold text-[var(--success)]">Muscle-Adjusted Ideal (Target)</td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-[var(--success)]">76–79 kg</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">14–16%</td>
+                <td class="py-2.5 pl-3 text-[var(--foreground)]">Best balance of flat waist, visceral fat ≤ 8, badminton speed &amp; kept muscle.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-medium text-[var(--foreground)]">First 2–3 Month Milestone</td>
+                <td class="py-2.5 px-3 font-mono">82–84 kg</td>
+                <td class="py-2.5 px-3 font-mono">18–20%</td>
+                <td class="py-2.5 pl-3 text-[var(--muted-foreground)]">Major visual drop (~9–11 kg down), waist shrinks 3–4&quot;, visceral fat drops sharply.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TRACKING & PLATEAU RULES ==================== -->
+    <section id="tab-guardrails" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Weigh-In &amp; Scale Protocol</h2>
+          <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pl-4 list-disc">
+            <li><strong class="text-[var(--foreground)]">Fix height in Rosita app:</strong> Update height to <strong>5&apos;10&quot; (178 cm)</strong> — true starting BMI is 29.4, not 30.3.</li>
+            <li><strong class="text-[var(--foreground)]">Post-workout vs. morning weight:</strong> Post-badminton/gym weigh-ins often read 0.5–1.2 kg lower from sweat loss; tag each entry in Tab 1 so you compare apples-to-apples, and rely on your 7-day rolling average.</li>
+            <li><strong class="text-[var(--foreground)]">Missed a workout? Still weigh in:</strong> Logging weight on missed days prevents drifting off-plan. Simply keep protein ≥ 155 g and hit 8k steps.</li>
+            <li><strong class="text-[var(--foreground)]">Bi-weekly waist tape:</strong> Measure relaxed at navel level every 2 weeks — the best real-world tracker for visceral fat loss.</li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2.5">
+          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Plateau &amp; Adjustment Triggers</h2>
+          <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pl-4 list-disc">
+            <li><strong class="text-[var(--foreground)]">Losing 0.7–1.0 kg/week:</strong> Change nothing. Keep calories ~1,950 kcal and protein ≥ 155 g.</li>
+            <li><strong class="text-[var(--foreground)]">Stalled 14+ days (&lt;0.3 kg/wk):</strong> First audit oil/snacks; if compliant, drop <strong>100–120 kcal/day</strong> (carbs/fat, never protein) OR add <strong>+1,500 daily steps</strong>.</li>
+            <li><strong class="text-[var(--foreground)]">Losing &gt;1.2 kg/week after Week 2:</strong> Add +150 kcal clean carbs around workouts to protect lean muscle.</li>
+            <li><strong class="text-[var(--foreground)]">Sleep &amp; Hydration:</strong> Aim for 7–8 hrs sleep and 3.5–4 L water/day (plus electrolytes on Mon/Fri badminton).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-2">
+        <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Smart Optional Supplements</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">Whey Protein Isolate</div>
+            <div class="text-[var(--muted-foreground)] mt-1">1–1.5 scoops/day makes hitting 160 g eggetarian protein effortless without extra fat or carbs.</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">Creatine Monohydrate</div>
+            <div class="text-[var(--muted-foreground)] mt-1">5 g/day protects strength and muscle fullness while cutting (~0.5–1 kg harmless water retention in Week 1).</div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+            <div class="font-semibold text-[var(--foreground)]">Vitamin D3 + B12 + Electrolytes</div>
+            <div class="text-[var(--muted-foreground)] mt-1">Common deficiencies in Indian eggetarians; electrolytes prevent cramping during Mon &amp; Fri badminton.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Full-Screen Image Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.82)">
+    <div class="relative max-w-6xl w-full flex flex-col items-end gap-2">
+      <button id="lightbox-close" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)]">
+        ✕ Close Visual
+      </button>
+      <img id="lightbox-img" src="" alt="Enlarged exercise visual guide" class="w-full max-h-[85vh] object-contain rounded-xl border border-[var(--border)] bg-[var(--card)]" />
+    </div>
+  </div>
+
+  <script>
+    // ==================== VISUAL POSTER SOURCES ====================
+    const VISUAL_IMAGES = {
+      badminton: 'assets/mon-fri-badminton-warmup.jpg',
+      tue: 'assets/tuesday-upper-strength.jpg',
+      wed: 'assets/wednesday-lower-power.jpg',
+      thu: 'assets/thursday-upper-hypertrophy.jpg'
+    };
+
+    // ==================== TAB SWITCHING ====================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function switchTab(target) {
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === target;
+        b.className = active
+          ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]';
+      });
+      tabPanels.forEach(p => {
+        p.classList.toggle('hidden', p.id !== 'tab-' + target);
+      });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    // ==================== LIGHTBOX MODAL ====================
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.getElementById('lightbox-close').addEventListener('click', () => {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+    });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) {
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      }
+    });
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || 'Exercise visual guide';
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    // ==================== TAB 1: DAILY WEIGHT & WORKOUT LOGGER ====================
+    const STORAGE_KEY = 'fatloss_daily_logs_v1';
+    const START_DATE = '2026-12-15';
+    const START_WEIGHT = 92.85;
+    const TARGET_WEIGHT = 78.0;
+
+    const DEFAULT_LOGS = [
+      {
+        date: '2026-12-15',
+        weight: 92.85,
+        timing: 'Evening',
+        status: 'rest',
+        session: 'Baseline Scale Reading',
+        reason: '',
+        steps: '',
+        cals: '',
+        notes: 'Starting baseline · 26.5% BF · Visceral Fat 12 · 64.72 kg muscle'
+      }
+    ];
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_LOGS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_LOGS];
+      } catch (e) {
+        return [...DEFAULT_LOGS];
+      }
+    }
+
+    function saveLogs(logs) {
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); } catch (e) {}
+    }
+
+    let logs = loadLogs();
+    let currentStatus = 'completed';
+    let editingDate = null;
+
+    const inpDate = document.getElementById('inp-date');
+    const inpWeight = document.getElementById('inp-weight');
+    const inpTiming = document.getElementById('inp-timing');
+    const inpSession = document.getElementById('inp-session');
+    const inpReason = document.getElementById('inp-reason');
+    const inpSteps = document.getElementById('inp-steps');
+    const inpCals = document.getElementById('inp-cals');
+    const inpNotes = document.getElementById('inp-notes');
+    const sessionWrap = document.getElementById('session-wrap');
+    const missedWrap = document.getElementById('missed-wrap');
+    const btnCancelEdit = document.getElementById('btn-cancel-edit');
+    const logToast = document.getElementById('log-toast');
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function suggestSessionForDate(dateStr) {
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return;
+      const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay(); // 0=Sun, 1=Mon...
+      const map = {
+        1: 'Mon · Badminton #1',
+        2: 'Tue · Upper Strength',
+        3: 'Wed · Lower & Power',
+        4: 'Thu · Upper Hypertrophy',
+        5: 'Fri · Badminton #2'
+      };
+      if (map[dow]) {
+        inpSession.value = map[dow];
+      }
+    }
+
+    function setStatusUI(status) {
+      currentStatus = status;
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const active = btn.dataset.status === status;
+        btn.className = active
+          ? 'status-pill px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition-colors bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+          : 'status-pill px-3 py-2.5 rounded-lg text-xs sm:text-sm font-medium border cursor-pointer transition-colors bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--card-border)]';
+      });
+      sessionWrap.classList.toggle('hidden', status !== 'completed');
+      missedWrap.classList.toggle('hidden', status !== 'missed');
+    }
+
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => setStatusUI(btn.dataset.status));
+    });
+
+    inpDate.value = getLocalDateStr();
+    suggestSessionForDate(inpDate.value);
+    inpDate.addEventListener('change', () => suggestSessionForDate(inpDate.value));
+
+    function showToast(msg) {
+      logToast.textContent = msg;
+      setTimeout(() => { if (logToast.textContent === msg) logToast.textContent = ''; }, 3000);
+    }
+
+    document.getElementById('daily-log-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = inpDate.value;
+      const weight = parseFloat(inpWeight.value);
+      if (!date || isNaN(weight)) return;
+
+      const entry = {
+        date,
+        weight: +weight.toFixed(2),
+        timing: inpTiming.value,
+        status: currentStatus,
+        session: currentStatus === 'completed' ? inpSession.value : (currentStatus === 'rest' ? 'Rest / Recovery' : ''),
+        reason: currentStatus === 'missed' ? inpReason.value : '',
+        steps: inpSteps.value ? parseInt(inpSteps.value, 10) : '',
+        cals: inpCals.value.trim(),
+        notes: inpNotes.value.trim()
+      };
+
+      const targetKey = editingDate || date;
+      const idx = logs.findIndex(l => l.date === targetKey);
+      if (editingDate && editingDate !== date) {
+        // Date changed during edit: remove old date & upsert new
+        logs = logs.filter(l => l.date !== editingDate && l.date !== date);
+        logs.push(entry);
+      } else if (idx >= 0) {
+        logs[idx] = entry;
+      } else {
+        logs.push(entry);
+      }
+
+      editingDate = null;
+      btnCancelEdit.classList.add('hidden');
+      saveLogs(logs);
+      renderLogDashboard();
+      inpWeight.value = '';
+      inpSteps.value = '';
+      inpCals.value = '';
+      inpNotes.value = '';
+      showToast(`Saved ${date} (${weight.toFixed(2)} kg)`);
+    });
+
+    btnCancelEdit.addEventListener('click', () => {
+      editingDate = null;
+      btnCancelEdit.classList.add('hidden');
+      inpDate.value = getLocalDateStr();
+      inpWeight.value = '';
+      inpSteps.value = '';
+      inpCals.value = '';
+      inpNotes.value = '';
+      setStatusUI('completed');
+    });
+
+    function daysBetween(d1, d2) {
+      const a = new Date(d1 + 'T00:00:00');
+      const b = new Date(d2 + 'T00:00:00');
+      return Math.round((b - a) / 86400000);
+    }
+
+    function renderLogDashboard() {
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+      const latest = logs[logs.length - 1] || DEFAULT_LOGS[0];
+      const delta = +(latest.weight - START_WEIGHT).toFixed(2);
+
+      document.getElementById('hdr-latest').textContent = `${latest.weight.toFixed(2)} kg`;
+      document.getElementById('log-kpi-latest').textContent = `${latest.weight.toFixed(2)} kg`;
+      const deltaEl = document.getElementById('log-kpi-delta');
+      if (logs.length === 1) {
+        deltaEl.textContent = `Baseline · ${latest.date}`;
+        deltaEl.className = 'text-xs text-[var(--muted-foreground)]';
+      } else {
+        const sign = delta > 0 ? '+' : '';
+        deltaEl.textContent = `${sign}${delta.toFixed(2)} kg vs start (${latest.date})`;
+        deltaEl.className = delta <= 0 ? 'text-xs text-[var(--success)]' : 'text-xs text-[var(--warning)]';
+      }
+
+      // 7-day rolling avg
+      const recent7 = logs.filter(l => daysBetween(l.date, latest.date) <= 6 && daysBetween(l.date, latest.date) >= 0);
+      const avg7 = recent7.reduce((s, x) => s + x.weight, 0) / recent7.length;
+      document.getElementById('log-kpi-avg').textContent = `${avg7.toFixed(2)} kg`;
+
+      // Current ISO week adherence (Mon-Sun around latest/today)
+      const refDate = new Date(getLocalDateStr() + 'T00:00:00');
+      const dayIdx = (refDate.getDay() + 6) % 7; // Mon=0..Sun=6
+      const weekStart = new Date(refDate);
+      weekStart.setDate(refDate.getDate() - dayIdx);
+      const weekStartStr = getLocalDateStr(weekStart);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+      const weekEndStr = getLocalDateStr(weekEnd);
+
+      const thisWeekLogs = logs.filter(l => l.date >= weekStartStr && l.date <= weekEndStr);
+      const completedWeek = thisWeekLogs.filter(l => l.status === 'completed').length;
+      const missedTotal = logs.filter(l => l.status === 'missed').length;
+      document.getElementById('log-kpi-week').textContent = `${completedWeek} / 5`;
+      document.getElementById('log-kpi-missed').textContent = `${missedTotal} missed total`;
+
+      // Remaining to 78 kg
+      const remaining = Math.max(0, +(latest.weight - TARGET_WEIGHT).toFixed(2));
+      const totalToLose = START_WEIGHT - TARGET_WEIGHT;
+      const pctDone = Math.max(0, Math.min(100, ((START_WEIGHT - latest.weight) / totalToLose) * 100));
+      document.getElementById('log-kpi-rem').textContent = `${remaining.toFixed(2)} kg`;
+      document.getElementById('log-kpi-bar').style.width = `${pctDone.toFixed(1)}%`;
+
+      // Render history table (newest first)
+      const tbody = document.getElementById('log-history-body');
+      const rev = [...logs].reverse();
+      tbody.innerHTML = rev.map(l => {
+        let badge = '';
+        if (l.status === 'completed') {
+          badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--success)]">✓ Done</span>`;
+        } else if (l.status === 'missed') {
+          badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--warning)]">✕ Missed</span>`;
+        } else {
+          badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">☾ Rest</span>`;
+        }
+        const desc = l.status === 'missed' ? (l.reason || 'Missed workout') : (l.session || 'Rest day');
+        const extras = [l.timing, l.steps ? `${Number(l.steps).toLocaleString()} steps` : '', l.cals, l.notes].filter(Boolean).join(' · ');
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-mono whitespace-nowrap text-[var(--foreground)]">${l.date}</td>
+            <td class="py-2.5 px-2.5 font-mono font-semibold whitespace-nowrap text-[var(--foreground)]">${l.weight.toFixed(2)} kg</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${badge}</td>
+            <td class="py-2.5 px-2.5 text-[var(--foreground)]">${desc}</td>
+            <td class="py-2.5 px-2.5 text-xs text-[var(--muted-foreground)]">${extras || '—'}</td>
+            <td class="py-2.5 pl-2.5 text-right whitespace-nowrap space-x-2">
+              <button type="button" data-edit="${l.date}" class="btn-edit text-xs underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0">Edit</button>
+              <button type="button" data-del="${l.date}" class="btn-del text-xs underline text-[var(--error)] cursor-pointer bg-transparent border-0 p-0">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.btn-edit').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = logs.find(x => x.date === b.dataset.edit);
+          if (!item) return;
+          editingDate = item.date;
+          inpDate.value = item.date;
+          inpWeight.value = item.weight;
+          inpTiming.value = item.timing || 'Post-Workout';
+          setStatusUI(item.status || 'completed');
+          if (item.status === 'completed' && item.session) inpSession.value = item.session;
+          if (item.status === 'missed' && item.reason) inpReason.value = item.reason;
+          inpSteps.value = item.steps || '';
+          inpCals.value = item.cals || '';
+          inpNotes.value = item.notes || '';
+          btnCancelEdit.classList.remove('hidden');
+          inpWeight.focus();
+        });
+      });
+
+      document.querySelectorAll('.btn-del').forEach(b => {
+        b.addEventListener('click', () => {
+          if (logs.length <= 1) {
+            showToast('Keep at least 1 baseline entry.');
+            return;
+          }
+          logs = logs.filter(x => x.date !== b.dataset.del);
+          saveLogs(logs);
+          renderLogDashboard();
+          showToast(`Deleted ${b.dataset.del}`);
+        });
+      });
+
+      renderLogChart();
+    }
+
+    function renderLogChart() {
+      const svg = document.getElementById('log-chart-svg');
+      const W = 720, H = 240;
+      const padL = 52, padR = 24, padT = 20, padB = 34;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+
+      const maxDayLogged = Math.max(28, ...logs.map(l => Math.max(0, daysBetween(START_DATE, l.date))));
+      const totalDays = Math.min(126, Math.max(112, maxDayLogged + 7));
+      const allWeights = logs.map(l => l.weight);
+      const minY = Math.min(75, Math.floor(Math.min(...allWeights) - 1));
+      const maxY = Math.max(95, Math.ceil(Math.max(...allWeights) + 1));
+
+      const xPos = day => padL + (Math.max(0, Math.min(totalDays, day)) / totalDays) * innerW;
+      const yPos = wt => padT + ((maxY - wt) / (maxY - minY)) * innerH;
+
+      let out = '';
+
+      // Ideal target band (76-79 kg)
+      const bandTop = yPos(79);
+      const bandBot = yPos(76);
+      out += `<rect x="${padL}" y="${bandTop}" width="${innerW}" height="${Math.max(2, bandBot - bandTop)}" fill="var(--success)" opacity="0.14" rx="2" />`;
+      out += `<text x="${W - padR - 6}" y="${bandTop + 14}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Ideal Zone (76–79 kg)</text>`;
+
+      // Horizontal gridlines
+      for (let val = 95; val >= 75; val -= 5) {
+        if (val > maxY || val < minY) continue;
+        const y = yPos(val);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val} kg</text>`;
+      }
+
+      // X-axis week ticks
+      for (let wk = 0; wk <= Math.floor(totalDays / 7); wk += 2) {
+        const x = xPos(wk * 7);
+        out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--card-border)" opacity="0.4" />`;
+        out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Wk ${wk}</text>`;
+      }
+
+      // Target trajectory dashed line (0.85 kg/wk + initial water adjustment)
+      const targetPts = [];
+      for (let wk = 0; wk <= Math.floor(totalDays / 7); wk++) {
+        let wt = START_WEIGHT;
+        if (wk >= 1) wt -= 1.65;
+        if (wk >= 2) wt -= 1.20;
+        if (wk >= 3) wt -= (wk - 2) * 0.85;
+        targetPts.push({ d: wk * 7, w: Math.max(77.0, wt) });
+      }
+      const targetPath = targetPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
+      out += `<path d="${targetPath}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5 5" opacity="0.7" />`;
+
+      // Actual logged line
+      const actualPts = logs.map(l => ({ d: Math.max(0, daysBetween(START_DATE, l.date)), w: l.weight, status: l.status, date: l.date }));
+      if (actualPts.length >= 2) {
+        const actPath = actualPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
+        out += `<path d="${actPath}" fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+      }
+
+      // Plot dots
+      actualPts.forEach((p, idx) => {
+        const cx = xPos(p.d);
+        const cy = yPos(p.w);
+        const col = p.status === 'completed' ? 'var(--success)' : (p.status === 'missed' ? 'var(--warning)' : 'var(--chart-1)');
+        out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"><title>${p.date}: ${p.w} kg (${p.status})</title></circle>`;
+        if (idx === actualPts.length - 1) {
+          const anchor = p.d > totalDays * 0.8 ? 'end' : 'start';
+          const lx = anchor === 'end' ? cx - 8 : cx + 8;
+          out += `<text x="${lx}" y="${cy + 4}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${p.w} kg</text>`;
+        }
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // Export / Import buttons
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const header = ['date', 'weight_kg', 'timing', 'status', 'session', 'missed_reason', 'steps', 'calories_protein', 'notes'];
+      const rows = logs.map(l => [l.date, l.weight, l.timing, l.status, l.session, l.reason, l.steps, l.cals, l.notes]
+        .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `weight-log-${getLocalDateStr()}.csv`;
+      a.click();
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `weight-log-backup-${getLocalDateStr()}.json`;
+      a.click();
+    });
+
+    document.getElementById('inp-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error('Invalid');
+          logs = parsed;
+          saveLogs(logs);
+          renderLogDashboard();
+          showToast(`Restored ${logs.length} entries`);
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderLogDashboard();
+
+    // ==================== TAB 2: 5-DAY WORKOUT ROUTINE (MON & FRI BADMINTON) ====================
+    const WORKOUT_DAYS = [
+      {
+        key: 'mon',
+        label: 'Mon · Badminton #1',
+        sessionName: 'Mon · Badminton #1',
+        focus: '60–90 min Court Play + Mobility Warm-Up & Recovery',
+        imgKey: 'badminton',
+        imgTitle: 'Monday & Friday: Badminton Warm-Up & Recovery Mobility Guide',
+        exercises: [
+          ['Dynamic Warm-Up Flow (Band Dislocates, Leg Swings, World\'s Greatest Stretch)', '8–10 min', 'Easy', '—', 'Opens shoulders, hips & ankles before explosive court lunges', 'https://www.youtube.com/watch?v=OrvAMerIaug'],
+          ['Ankle / Calf Activation & Shadow Footwork', '3–5 min', 'Light', '—', 'Ankle rocks + crisp split-step drills for fast court starts', 'https://www.youtube.com/watch?v=MTX-CAy0WRY'],
+          ['Badminton Match Play (Singles / Fast Doubles)', '60–75 min', 'Zone 3–4', 'Natural', 'High visceral-fat burner (~500–700 kcal). Hydrate w/ electrolytes', ''],
+          ['Post-Match Cooldown Stretch (Hip Flexors, Calves, Shoulders)', '10 min', 'Easy', '—', '30s holds per side so legs stay fresh for Wed lower day', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
+        ],
+        finisher: 'Great high-burn start to the week. Eat +100–150 kcal clean carbs (e.g., extra banana) around court play.'
+      },
+      {
+        key: 'tue',
+        label: 'Tue · Upper Strength',
+        sessionName: 'Tue · Upper Strength',
+        focus: 'Heavy Push + Pull + Calisthenics (~55 min)',
+        imgKey: 'tue',
+        imgTitle: 'Tuesday: Upper Body Strength Visual Form Guide',
+        exercises: [
+          ['Pull-Ups (Bodyweight or Weighted)', '4 × 6–10', 'RPE 8', '2 min', 'Full dead hang to chin over bar; add belt weight once hitting 4×10 cleanly', 'https://www.youtube.com/watch?v=1rRmIzEsl_4'],
+          ['Flat Barbell Bench Press', '4 × 6–8', 'RPE 8', '2 min', 'Primary strength benchmark — keep shoulder blades retracted & feet rooted', 'https://www.youtube.com/watch?v=gRVjAtPip0Y'],
+          ['Seated Cable Row', '3 × 8–10', 'RPE 8.5', '90 s', 'Drive elbows back, squeeze shoulder blades 1s at torso without leaning far back', 'https://www.youtube.com/watch?v=7o2oolbmzeI'],
+          ['Seated Dumbbell Overhead Press', '3 × 8–10', 'RPE 8', '90 s', 'Elbows slightly forward of torso; strengthens badminton overhead smash stability', 'https://www.youtube.com/watch?v=lfb3ffbrd4Q'],
+          ['Parallel Bar Dips (Bodyweight or Weighted)', '3 × 8–12', 'RPE 8.5', '75 s', 'Slight forward torso lean for chest; control 2s lower to 90° elbow bend', 'https://www.youtube.com/watch?v=U7HeutDqS_w'],
+          ['Rope Face Pulls', '3 × 15', 'RPE 8', '60 s', 'Pull rope toward forehead with elbows high; key rotator-cuff protection for badminton', 'https://www.youtube.com/watch?v=03irpA4veHM'],
+          ['Hanging Leg Raises', '3 × 10–15', 'RPE 8.5', '60 s', 'Curl pelvis upward without swinging; bend knees slightly if needed', 'https://www.youtube.com/watch?v=Pr1ieGZ5atk']
+        ],
+        finisher: 'Optional: 15 min incline walk (10% grade, 5 km/h) if steps are under 8,000.'
+      },
+      {
+        key: 'wed',
+        label: 'Wed · Lower & Power',
+        sessionName: 'Wed · Lower & Power',
+        focus: 'Quads, Hamstrings & Badminton Power (~55 min · 48h before Fri court)',
+        imgKey: 'wed',
+        imgTitle: 'Wednesday: Lower Body & Badminton Power Visual Form Guide',
+        exercises: [
+          ['Barbell Back Squat', '4 × 6–8', 'RPE 8', '2.5 min', 'Brace core, controlled depth to parallel or below, drive explosively through mid-foot', 'https://www.youtube.com/watch?v=SpVu7zFtdWg'],
+          ['Romanian Deadlift (RDL)', '4 × 8–10', 'RPE 8', '2 min', 'Push hips straight back w/ flat spine & bar close to shins; builds lunge armor', 'https://www.youtube.com/watch?v=_oyxCn2iSjU'],
+          ['Bulgarian Split Squat', '3 × 10 / leg', 'RPE 8.5', '90 s', 'Keep front shin steady and weight on front leg; elite carryover to court footwork', 'https://www.youtube.com/watch?v=hPlKPjohFS0'],
+          ['Seated Leg Curl', '3 × 10–12', 'RPE 8.5', '75 s', 'Lock thigh pad down firmly; full stretch at top and hard squeeze at bottom', 'https://www.youtube.com/watch?v=ELOCsoDSmrg'],
+          ['Standing Calf Raise', '3 × 12–15', 'RPE 9', '60 s', 'Full heel drop w/ 2s bottom stretch on elevated step for Achilles resilience', 'https://www.youtube.com/watch?v=3UWi44yN-wM'],
+          ['Ab Wheel Rollout', '3 × 10–12', 'RPE 8.5', '60 s', 'Tuck pelvis (hollow body) and never let lower back sag at full reach', 'https://www.youtube.com/watch?v=PK4n7qJpOhM']
+        ],
+        finisher: 'Spend 5 min stretching quads & hip flexors post-session so legs recover 100% by Friday badminton.'
+      },
+      {
+        key: 'thu',
+        label: 'Thu · Upper Hypertrophy',
+        sessionName: 'Thu · Upper Hypertrophy',
+        focus: 'Upper Body Volume & Calisthenics (~55 min · Zero leg fatigue for Fri)',
+        imgKey: 'thu',
+        imgTitle: 'Thursday: Upper Hypertrophy & Calisthenics Visual Form Guide',
+        exercises: [
+          ['Incline Dumbbell Press (30°)', '4 × 8–10', 'RPE 8.5', '2 min', 'Deep controlled stretch at bottom; builds upper-chest definition as fat drops', 'https://www.youtube.com/watch?v=0f6-uCUKqgA'],
+          ['Neutral-Grip Pull-Ups', '4 × AMRAP', 'RPE 8.5', '2 min', 'Palms facing each other — shoulder-friendly for badminton players (target 8–12+)', 'https://www.youtube.com/watch?v=hDNy0jFYZvY'],
+          ['Single-Arm Dumbbell Row', '3 × 8–10 / side', 'RPE 8.5', '90 s', 'Keep torso rigid without twisting; pull dumbbell smoothly toward hip pocket', 'https://www.youtube.com/watch?v=tLnlWj7LQ34'],
+          ['Dumbbell Lateral Raises', '4 × 12–15', 'RPE 9', '60 s', 'Raise arms slightly forward (scapular plane) to shoulder height; avoid trap shrug', 'https://www.youtube.com/watch?v=PzsMitRdI_8'],
+          ['Tempo Push-Ups (3s Eccentric)', '3 × AMRAP', 'RPE 9', '75 s', 'Strict plank line, 3-second controlled lower, chest touches floor; stop 1 rep shy of form break', 'https://www.youtube.com/watch?v=Zi6c09DRGxk'],
+          ['Rope Tricep Pushdowns', '3 × 12–15', 'RPE 9', '60 s', 'Pin elbows strictly at your sides and spread the rope slightly at full lockout', 'https://www.youtube.com/watch?v=qS_aDZe6Qos'],
+          ['Incline Dumbbell Curl', '3 × 10–12', 'RPE 9', '60 s', 'Keep elbows pinned behind torso on 45° incline bench for full long-head stretch', 'https://www.youtube.com/watch?v=HhHHBj3qTJ4'],
+          ['Dumbbell Hammer Curl', '3 × 10–12', 'RPE 9', '60 s', 'Neutral grip builds forearms & brachialis — helps racquet grip endurance', 'https://www.youtube.com/watch?v=8XLxfXROrTo']
+        ],
+        finisher: 'Finish w/ 15–20 min easy Zone 2 incline walk (HR 130–145 bpm) — zero impact on Friday badminton legs.'
+      },
+      {
+        key: 'fri',
+        label: 'Fri · Badminton #2',
+        sessionName: 'Fri · Badminton #2',
+        focus: '60–90 min Court Play + Mobility Warm-Up & Weekend Recovery',
+        imgKey: 'badminton',
+        imgTitle: 'Monday & Friday: Badminton Warm-Up & Recovery Mobility Guide',
+        exercises: [
+          ['Dynamic Warm-Up Flow (Band Dislocates, Leg Swings, World\'s Greatest Stretch)', '8–10 min', 'Easy', '—', 'Extra attention to shoulder & hip mobility after Thu upper / Wed lower', 'https://www.youtube.com/watch?v=OrvAMerIaug'],
+          ['Ankle / Calf Activation & Shadow Footwork', '3–5 min', 'Light', '—', 'Prime Achilles and split-step timing before hard rallies', 'https://www.youtube.com/watch?v=MTX-CAy0WRY'],
+          ['Badminton Match Play (Singles / Fast Doubles)', '60–75 min', 'Zone 3–4', 'Natural', 'Close out your 5/5 workout week strong (~500–700 kcal burn)!', ''],
+          ['Post-Match Cooldown Stretch (Hip Flexors, Calves, Shoulders)', '10 min', 'Easy', '—', 'Kick off weekend recovery — aim for 8–10k steps Sat & Sun', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
+        ],
+        finisher: 'Sat & Sun are your recovery days! Hit 8,000–10,000 steps/day and stay on your ~1,900 kcal / 160 g protein target.'
+      }
+    ];
+
+    let activeDay = 'tue';
+    const dayTabsEl = document.getElementById('day-tabs');
+    const dayDetailEl = document.getElementById('day-detail');
+
+    function renderWorkouts() {
+      dayTabsEl.innerHTML = WORKOUT_DAYS.map(d => {
+        const isAct = d.key === activeDay;
+        return `
+          <button type="button" data-day="${d.key}" class="day-btn px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+            isAct
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]'
+          }">${d.label}</button>
+        `;
+      }).join('');
+
+      const cur = WORKOUT_DAYS.find(d => d.key === activeDay);
+      const imgSrc = VISUAL_IMAGES[cur.imgKey];
+
+      dayDetailEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div>
+            <h3 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">${cur.label}</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">${cur.focus}</span>
+          </div>
+          <button type="button" id="btn-quick-log-day" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+            + Log This Workout
+          </button>
+        </div>
+
+        <!-- Visual Exercise Poster -->
+        <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+          <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--card-border)] text-xs">
+            <span class="font-medium text-[var(--foreground)]">${cur.imgTitle}</span>
+            <button type="button" id="btn-zoom-poster" class="text-xs font-medium underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0">
+              Click image to enlarge
+            </button>
+          </div>
+          <img id="day-poster-img" src="${imgSrc}" alt="${cur.imgTitle}" class="w-full h-auto block cursor-zoom-in" />
+        </div>
+
+        <!-- Exercise Table with Video Links -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[620px]">
+            <thead>
+              <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3 font-medium">Exercise</th>
+                <th class="py-2 px-2 font-medium">Sets × Reps</th>
+                <th class="py-2 px-2 font-medium">Effort / Rest</th>
+                <th class="py-2 px-2 font-medium">Coaching Cue</th>
+                <th class="py-2 pl-2 font-medium text-right">Video Demo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              ${cur.exercises.map(ex => `
+                <tr>
+                  <td class="py-2.5 pr-3 font-medium text-[var(--foreground)]">${ex[0]}</td>
+                  <td class="py-2.5 px-2 font-mono whitespace-nowrap">${ex[1]}</td>
+                  <td class="py-2.5 px-2 font-mono whitespace-nowrap text-xs text-[var(--muted-foreground)]">${ex[2]} · ${ex[3]}</td>
+                  <td class="py-2.5 px-2 text-xs text-[var(--muted-foreground)]">${ex[4]}</td>
+                  <td class="py-2.5 pl-2 text-right whitespace-nowrap">
+                    ${ex[5]
+                      ? `<a href="${ex[5]}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--link)] no-underline">▶ Watch</a>`
+                      : `<span class="text-xs text-[var(--muted-foreground)]">On Court</span>`
+                    }
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-xs rounded-lg bg-[var(--background)] border border-[var(--card-border)] px-3 py-2 text-[var(--muted-foreground)]">
+          <strong class="text-[var(--foreground)]">Session Note:</strong> ${cur.finisher}
+        </div>
+      `;
+
+      document.getElementById('day-poster-img').addEventListener('click', () => openLightbox(imgSrc, cur.imgTitle));
+      document.getElementById('btn-zoom-poster').addEventListener('click', () => openLightbox(imgSrc, cur.imgTitle));
+      document.getElementById('btn-quick-log-day').addEventListener('click', () => {
+        setStatusUI('completed');
+        inpSession.value = cur.sessionName;
+        inpTiming.value = 'Post-Workout';
+        switchTab('log');
+        inpWeight.focus();
+      });
+
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDay = btn.dataset.day;
+          renderWorkouts();
+        });
+      });
+    }
+    renderWorkouts();
+
+    // ==================== TAB 3: INTERACTIVE MEAL BUILDER ====================
+    const MEAL_SLOTS = [
+      {
+        id: 'breakfast',
+        title: 'Breakfast',
+        timing: '8:00 – 9:30 AM',
+        options: [
+          {
+            name: 'A. Masala Egg Bhurji + 1 Phulka / Toast',
+            detail: '3 whole eggs + 4 egg whites scrambled w/ onion, tomato, spinach (1 tsp oil) + 1 small phulka or 1 slice whole-grain bread.',
+            cal: 453, pro: 37, carb: 24, fat: 20
+          },
+          {
+            name: 'B. Stuffed Moong Dal Chilla + Egg Whites',
+            detail: '2 savory moong dal chillas (60 g dry moong) stuffed w/ 60 g low-fat paneer + 3 boiled egg whites + mint chutney (1 tsp oil).',
+            cal: 416, pro: 38, carb: 38, fat: 10
+          },
+          {
+            name: 'C. High-Protein Oats & Greek Yogurt Bowl',
+            detail: '50 g rolled oats + 1 scoop whey isolate + 150 g non-fat Greek yogurt + cinnamon & berries (fast workday option).',
+            cal: 440, pro: 47, carb: 48, fat: 4
+          }
+        ]
+      },
+      {
+        id: 'lunch',
+        title: 'Lunch',
+        timing: '1:00 – 2:00 PM',
+        options: [
+          {
+            name: 'A. Low-Fat Paneer / Tofu Bhurji + Dal + 1 Roti',
+            detail: '150 g low-fat paneer (or 200 g extra-firm tofu) + 1 small bowl moong/masoor dal + 1 phulka or 100 g cooked rice + kachumber salad (1 tsp oil).',
+            cal: 550, pro: 41, carb: 52, fat: 16
+          },
+          {
+            name: 'B. Soya Chunks Pulao + Greek Yogurt Raita',
+            detail: '60 g dry soya chunks + 100 g cooked basmati/brown rice + veggies + 150 g 0% Greek yogurt cucumber raita (1.5 tsp oil).',
+            cal: 525, pro: 47, carb: 58, fat: 8
+          },
+          {
+            name: 'C. Rajma / Chana Bowl + Boiled Eggs + Raita',
+            detail: '150 g cooked rajma or chana + 1 whole egg & 4 boiled egg whites + 100 g Greek yogurt + 1 small phulka + salad (1 tsp oil).',
+            cal: 540, pro: 44, carb: 57, fat: 10
+          }
+        ]
+      },
+      {
+        id: 'workoutFuel',
+        title: 'Pre & Post-Workout Fuel',
+        timing: 'Around Gym / Badminton',
+        options: [
+          {
+            name: 'A. Banana + Black Coffee + 1.5 Scoops Whey Isolate',
+            detail: 'Pre (45 min prior): 1 medium banana + black coffee. Post: 1.5 scoops whey isolate in chilled water.',
+            cal: 320, pro: 37, carb: 33, fat: 2
+          },
+          {
+            name: 'B. Banana + 1 Scoop Whey + Greek Yogurt Bowl',
+            detail: 'Pre: 1 banana + black coffee. Post: 1 scoop whey mixed into 150 g non-fat Greek yogurt (thick pudding texture).',
+            cal: 345, pro: 41, carb: 36, fat: 2
+          },
+          {
+            name: 'C. Whole-Food Swap (No Whey)',
+            detail: 'Pre: 1 banana. Post: 200 g 0% Greek yogurt + 50 g roasted chana/edamame + 3 boiled egg whites.',
+            cal: 380, pro: 42, carb: 44, fat: 4
+          }
+        ]
+      },
+      {
+        id: 'dinner',
+        title: 'Dinner',
+        timing: '7:30 – 8:30 PM (2–3 hrs before bed)',
+        options: [
+          {
+            name: 'A. Homestyle Egg Curry + Air-Fried Tofu + 1 Roti',
+            detail: '2 whole eggs + 4 egg whites in onion-tomato masala (1 tsp oil) + 100 g grilled tofu/low-fat paneer + green sabzi + 1 small roti.',
+            cal: 560, pro: 46, carb: 38, fat: 18
+          },
+          {
+            name: 'B. Tandoori Tofu / Low-Fat Paneer Tikka + Dal Soup',
+            detail: '180 g extra-firm tofu or low-fat paneer marinated in 100 g hung Greek yogurt & tikka spices (air-fried) + palak/lauki moong dal + salad.',
+            cal: 535, pro: 44, carb: 34, fat: 16
+          },
+          {
+            name: 'C. Soya Keema + Egg Stir-Fry w/ Half Cauli-Rice',
+            detail: '50 g dry soya granules + 2 whole eggs + 2 whites + 75 g cooked rice mixed w/ riced cauliflower & bell peppers (1 tsp oil).',
+            cal: 525, pro: 49, carb: 50, fat: 15
+          }
+        ]
+      }
+    ];
+
+    const selectedMeals = { breakfast: 0, lunch: 0, workoutFuel: 0, dinner: 0 };
+    const mealSlotsEl = document.getElementById('meal-slots');
+
+    function renderMeals() {
+      let html = '';
+      let totCal = 0, totPro = 0, totCarb = 0, totFat = 0;
+
+      MEAL_SLOTS.forEach(slot => {
+        const chosenIdx = selectedMeals[slot.id];
+        const chosen = slot.options[chosenIdx];
+        totCal += chosen.cal; totPro += chosen.pro; totCarb += chosen.carb; totFat += chosen.fat;
+
+        html += `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">${slot.title}</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">(${slot.timing})</span>
+              </div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">
+                ${chosen.cal} kcal · <strong class="text-[var(--success)]">${chosen.pro}g P</strong> · ${chosen.carb}g C · ${chosen.fat}g F
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${slot.options.map((opt, idx) => {
+                const isSel = idx === chosenIdx;
+                return `
+                  <button type="button" data-slot="${slot.id}" data-idx="${idx}" class="meal-opt text-left p-3 rounded-lg border transition-colors cursor-pointer ${
+                    isSel
+                      ? 'bg-[var(--background)] border-[var(--primary)] ring-1 ring-[var(--primary)]'
+                      : 'bg-[var(--background)] border-[var(--card-border)] opacity-80 hover:opacity-100'
+                  }">
+                    <div class="text-xs font-semibold text-[var(--foreground)] mb-1">${opt.name}</div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-snug mb-2">${opt.detail}</p>
+                    <div class="text-xs font-mono text-[var(--foreground)]">${opt.cal} kcal · <span class="text-[var(--success)]">${opt.pro}g P</span> · ${opt.carb}g C · ${opt.fat}g F</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      mealSlotsEl.innerHTML = html;
+      document.getElementById('tot-cal').textContent = `${totCal.toLocaleString()} kcal`;
+      document.getElementById('tot-pro').textContent = `${totPro} g`;
+      document.getElementById('tot-carb').textContent = `${totCarb} g`;
+      document.getElementById('tot-fat').textContent = `${totFat} g`;
+
+      const diff = 1950 - totCal;
+      const noteEl = document.getElementById('tot-cal-note');
+      if (diff >= 0) {
+        noteEl.textContent = `On target (+${diff} kcal chai/almonds buffer)`;
+        noteEl.className = 'text-xs text-[var(--success)]';
+      } else {
+        noteEl.textContent = `Right around target (${Math.abs(diff)} kcal above 1,950 avg)`;
+        noteEl.className = 'text-xs text-[var(--warning)]';
+      }
+
+      const kcalPro = totPro * 4, kcalCarb = totCarb * 4, kcalFat = totFat * 9;
+      const kcalSum = kcalPro + kcalCarb + kcalFat;
+      const pPro = Math.round((kcalPro / kcalSum) * 100);
+      const pCarb = Math.round((kcalCarb / kcalSum) * 100);
+      const pFat = 100 - pPro - pCarb;
+      document.getElementById('bar-pro').style.width = pPro + '%';
+      document.getElementById('bar-carb').style.width = pCarb + '%';
+      document.getElementById('bar-fat').style.width = pFat + '%';
+      document.getElementById('pct-pro').textContent = pPro + '%';
+      document.getElementById('pct-carb').textContent = pCarb + '%';
+      document.getElementById('pct-fat').textContent = pFat + '%';
+
+      document.querySelectorAll('.meal-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMeals[btn.dataset.slot] = parseInt(btn.dataset.idx, 10);
+          renderMeals();
+        });
+      });
+    }
+    renderMeals();
+
+    // ==================== TAB 4: TRAJECTORY SIMULATOR ====================
+    const EST_TDEE = 2820;
+    const paceSlider = document.getElementById('pace-slider');
+    const paceLabel = document.getElementById('pace-label');
+    const simCals = document.getElementById('sim-cals');
+    const simDeficit = document.getElementById('sim-deficit');
+    const simW8 = document.getElementById('sim-w8');
+    const simW8Bf = document.getElementById('sim-w8-bf');
+    const simW12 = document.getElementById('sim-w12');
+    const simW12Bf = document.getElementById('sim-w12-bf');
+    const simEta = document.getElementById('sim-eta');
+    const kpiCals = document.getElementById('kpi-cals');
+    const paceAdvisory = document.getElementById('pace-advisory');
+    const trajSvg = document.getElementById('traj-svg');
+
+    function simulate(pace) {
+      const weeks = 18;
+      const pts = [];
+      let w = START_WEIGHT;
+      for (let i = 0; i <= weeks; i++) {
+        if (i === 1) w -= (pace + 0.8);
+        else if (i === 2) w -= (pace + 0.35);
+        else if (i > 2) w -= pace;
+        const clampedW = Math.max(73.5, w);
+        const estFfm = Math.max(65.0, 68.19 - Math.min(1.6, i * 0.14));
+        const bf = Math.max(11, ((clampedW - estFfm) / clampedW) * 100);
+        pts.push({ week: i, weight: +clampedW.toFixed(1), bf: +bf.toFixed(1) });
+      }
+      return pts;
+    }
+
+    function renderTrajectory() {
+      const pace = parseFloat(paceSlider.value);
+      const dailyDeficit = Math.round((pace * 7700) / 7);
+      const dailyCals = Math.max(1700, Math.round((EST_TDEE - dailyDeficit) / 10) * 10);
+      const pts = simulate(pace);
+
+      paceLabel.textContent = `${pace.toFixed(2)} kg/wk`;
+      simCals.textContent = `${dailyCals.toLocaleString()} kcal`;
+      kpiCals.textContent = `${dailyCals.toLocaleString()} kcal`;
+      simDeficit.textContent = `~${dailyDeficit} kcal/day deficit`;
+
+      const w8 = pts[8];
+      const w12 = pts[12];
+      simW8.textContent = `${w8.weight.toFixed(1)} kg`;
+      simW8Bf.textContent = `~${w8.bf.toFixed(1)}% body fat`;
+      simW12.textContent = `${w12.weight.toFixed(1)} kg`;
+      simW12Bf.textContent = `~${w12.bf.toFixed(1)}% body fat`;
+
+      const hit = pts.find(p => p.weight <= TARGET_WEIGHT);
+      const etaWeeks = hit ? hit.week : Math.ceil((START_WEIGHT - 1.15 - TARGET_WEIGHT) / pace);
+      simEta.textContent = `~${etaWeeks} weeks`;
+
+      if (pace <= 0.70) {
+        paceAdvisory.innerHTML = `<strong class="text-[var(--foreground)]">Steady &amp; Easy Pace (${pace.toFixed(2)} kg/wk):</strong> High energy for lifting and Mon/Fri badminton with minimal hunger (~${etaWeeks} wks to 78 kg).`;
+      } else if (pace <= 0.90) {
+        paceAdvisory.innerHTML = `<strong class="text-[var(--foreground)]">Recommended Sweet Spot (${pace.toFixed(2)} kg/wk):</strong> Fast visible progress (~${(START_WEIGHT - w8.weight).toFixed(1)} kg in 2 months) while protecting muscle mass, gym lifts, and badminton speed.`;
+      } else {
+        paceAdvisory.innerHTML = `<strong class="text-[var(--warning)]">Maximum Aggressive Pace (${pace.toFixed(2)} kg/wk):</strong> Fastest safe ceiling. Requires strict 160+ g protein, 7.5+ hrs sleep, and zero untracked oil/snacks.`;
+      }
+
+      const W = 720, H = 250;
+      const padL = 52, padR = 24, padT = 22, padB = 34;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+      const minY = 74, maxY = 95, maxW = 18;
+      const xPos = wk => padL + (wk / maxW) * innerW;
+      const yPos = wt => padT + ((maxY - wt) / (maxY - minY)) * innerH;
+
+      let out = '';
+      const bandTop = yPos(79);
+      const bandBot = yPos(76);
+      out += `<rect x="${padL}" y="${bandTop}" width="${innerW}" height="${bandBot - bandTop}" fill="var(--success)" opacity="0.14" rx="2" />`;
+      out += `<text x="${W - padR - 6}" y="${bandTop + 14}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Ideal Zone (76–79 kg)</text>`;
+
+      [95, 90, 85, 80, 75].forEach(val => {
+        const y = yPos(val);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val} kg</text>`;
+      });
+
+      [0, 4, 8, 12, 16, 18].forEach(wk => {
+        const x = xPos(wk);
+        out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--card-border)" opacity="0.45" />`;
+        out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Wk ${wk}</text>`;
+      });
+
+      const lineD = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xPos(p.week).toFixed(1)} ${yPos(p.weight).toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L ${xPos(maxW).toFixed(1)} ${(H - padB).toFixed(1)} L ${xPos(0).toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+      out += `<path d="${areaD}" fill="var(--chart-1)" opacity="0.12" />`;
+      out += `<path d="${lineD}" fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+
+      const marks = [0, 8, 12];
+      if (hit && !marks.includes(hit.week)) marks.push(hit.week);
+      marks.forEach(wk => {
+        const p = pts[wk];
+        if (!p) return;
+        const cx = xPos(p.week);
+        const cy = yPos(p.weight);
+        const isTarget = hit && wk === hit.week;
+        const color = isTarget ? 'var(--success)' : 'var(--chart-1)';
+        out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${color}" stroke="var(--card)" stroke-width="2" />`;
+        const labelY = cy - 10 < padT + 12 ? cy + 18 : cy - 10;
+        const anchor = wk === 0 ? 'start' : wk >= 16 ? 'end' : 'middle';
+        out += `<text x="${cx}" y="${labelY}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${p.weight} kg</text>`;
+      });
+
+      trajSvg.innerHTML = out;
+    }
+
+    paceSlider.addEventListener('input', renderTrajectory);
+    renderTrajectory();
+
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('fatloss_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+    }
+  </script>
+</body>
+</html>
