@@ -63,7 +63,7 @@
         <div class="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-[var(--muted-foreground)] mb-1">
           <span>34M · 5&apos;10&quot; (177.8 cm) · Eggetarian</span>
           <span>•</span>
-          <span>Mon &amp; Fri Badminton + Tue–Thu Gym</span>
+          <span>5 Gym Days (Mon–Fri) + Mon &amp; Fri Post-Gym Badminton</span>
         </div>
         <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
           Fat-Loss Blueprint &amp; Daily Weight Tracker
@@ -180,11 +180,14 @@
             <div id="session-wrap">
               <label for="inp-session" class="text-xs text-[var(--muted-foreground)] block mb-1">Session Completed</label>
               <select id="inp-session" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]">
-                <option value="Mon · Badminton #1">Mon · Badminton #1</option>
-                <option value="Tue · Upper Strength">Tue · Upper Strength</option>
-                <option value="Wed · Lower &amp; Power">Wed · Lower &amp; Power</option>
-                <option value="Thu · Upper Hypertrophy">Thu · Upper Hypertrophy</option>
-                <option value="Fri · Badminton #2">Fri · Badminton #2</option>
+                <option value="Mon · Push Strength + Badminton #1">Mon · Push Strength + Badminton #1</option>
+                <option value="Mon · Push Strength (Gym Only)">Mon · Push Strength (Gym Only)</option>
+                <option value="Tue · Pull Strength &amp; Arms">Tue · Pull Strength &amp; Arms</option>
+                <option value="Wed · Lower &amp; Badminton Power">Wed · Lower &amp; Badminton Power</option>
+                <option value="Thu · Shoulders, Calisthenics &amp; Arms">Thu · Shoulders, Calisthenics &amp; Arms</option>
+                <option value="Fri · Express Upper + Badminton #2">Fri · Express Upper + Badminton #2</option>
+                <option value="Fri · Express Upper (Gym Only)">Fri · Express Upper (Gym Only)</option>
+                <option value="Badminton Only">Badminton Only</option>
                 <option value="Bonus Gym / Cardio">Bonus Gym / Cardio</option>
               </select>
             </div>
@@ -282,8 +285,8 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">5-Day Schedule Built Around Monday &amp; Friday Badminton</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Lower body sits on Wednesday (48h from both badminton days) so your legs stay fresh and explosive on court.</p>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">5-Day Gym Schedule + Monday &amp; Friday Post-Gym Badminton</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Gym Mon–Fri with badminton after lifting on Mon &amp; Fri. Legs sit on Wednesday (48h from both court days) and Mon/Fri lifts spare legs &amp; grip.</p>
           </div>
           <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] font-mono self-start sm:self-auto">
             Daily NEAT: 8,000–10,000 steps
@@ -300,8 +303,8 @@
       <!-- Weekend & Recovery Notes -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs">
-          <h3 class="text-sm font-semibold text-[var(--foreground)]">Why This Split Protects Your Badminton Game</h3>
-          <p class="text-[var(--muted-foreground)]">Placing Heavy Lower Body on Wednesday gives your quads, hamstrings, and calves a full 48 hours after Monday&apos;s match and a full 48 hours before Friday&apos;s match. Thursday&apos;s upper-body hypertrophy &amp; calisthenics keeps legs completely fresh.</p>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">How Gym + Badminton Same-Day Pairing Works</h3>
+          <p class="text-[var(--muted-foreground)]">On Monday (Push Strength) and Friday (40-min Express Upper + Rotator-Cuff Primer), you lift <strong>without fatiguing legs or forearms</strong> so your racquet grip and court speed stay sharp. Heavy Legs stay on Wednesday — 48h from both badminton days — and Pull/Grip sits on Tuesday.</p>
         </div>
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs">
           <h3 class="text-sm font-semibold text-[var(--foreground)]">Strength Progression While Cutting</h3>
@@ -374,7 +377,7 @@
             <strong class="text-[var(--foreground)]">Swap full-fat paneer:</strong> Use low-fat paneer, extra-firm tofu, or 0% Greek yogurt (dahi). Saves ~250 kcal/day with more protein.
           </li>
           <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
-            <strong class="text-[var(--foreground)]">Fuel Mon &amp; Fri badminton:</strong> Add +100–150 kcal clean carbs (1 extra banana or 50 g oats) before long matches without hurting weekly fat loss.
+            <strong class="text-[var(--foreground)]">Fuel Mon &amp; Fri double days (Gym + Badminton):</strong> Aim for ~2,150–2,200 kcal (+200–250 kcal clean carbs like a banana + dates/oats + electrolytes between gym &amp; court); keep Sat/Sun rest days around ~1,825 kcal.
           </li>
           <li class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
             <strong class="text-[var(--foreground)]">Zero liquid calories:</strong> Skip sugary drinks, juices, biscuits, and namkeen; keep chai/coffee sugar-free with measured milk.
@@ -547,10 +550,12 @@
   <script>
     // ==================== VISUAL POSTER SOURCES ====================
     const VISUAL_IMAGES = {
-      badminton: 'assets/mon-fri-badminton-warmup.jpg',
-      tue: 'assets/tuesday-upper-strength.jpg',
+      mon: 'assets/monday-push-strength.jpg',
+      tue: 'assets/tuesday-pull-strength.jpg',
       wed: 'assets/wednesday-lower-power.jpg',
-      thu: 'assets/thursday-upper-hypertrophy.jpg'
+      thu: 'assets/thursday-shoulders-calisthenics.jpg',
+      fri: 'assets/friday-express-upper.jpg',
+      badminton: 'assets/mon-fri-badminton-warmup.jpg'
     };
 
     // ==================== TAB SWITCHING ====================
@@ -654,11 +659,11 @@
       if (parts.length !== 3) return;
       const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay(); // 0=Sun, 1=Mon...
       const map = {
-        1: 'Mon · Badminton #1',
-        2: 'Tue · Upper Strength',
-        3: 'Wed · Lower & Power',
-        4: 'Thu · Upper Hypertrophy',
-        5: 'Fri · Badminton #2'
+        1: 'Mon · Push Strength + Badminton #1',
+        2: 'Tue · Pull Strength & Arms',
+        3: 'Wed · Lower & Badminton Power',
+        4: 'Thu · Shoulders, Calisthenics & Arms',
+        5: 'Fri · Express Upper + Badminton #2'
       };
       if (map[dow]) {
         inpSession.value = map[dow];
@@ -972,46 +977,52 @@
 
     renderLogDashboard();
 
-    // ==================== TAB 2: 5-DAY WORKOUT ROUTINE (MON & FRI BADMINTON) ====================
+    // ==================== TAB 2: 5-DAY GYM + MON/FRI POST-GYM BADMINTON ====================
     const WORKOUT_DAYS = [
       {
         key: 'mon',
-        label: 'Mon · Badminton #1',
-        sessionName: 'Mon · Badminton #1',
-        focus: '60–90 min Court Play + Mobility Warm-Up & Recovery',
-        imgKey: 'badminton',
-        imgTitle: 'Monday & Friday: Badminton Warm-Up & Recovery Mobility Guide',
+        label: 'Mon · Push + Badminton #1',
+        sessionName: 'Mon · Push Strength + Badminton #1',
+        focus: 'Part 1: 45–50 min Push Strength (Fresh Legs & Grip) → Part 2: 60–90 min Badminton #1',
+        imgKey: 'mon',
+        imgTitle: 'Monday Part 1: Push Strength (Pre-Badminton) Visual Guide',
+        secondImgKey: 'badminton',
+        secondImgTitle: 'Monday Part 2: Badminton Dynamic Warm-Up & Recovery Guide',
         exercises: [
-          ['Dynamic Warm-Up Flow (Band Dislocates, Leg Swings, World\'s Greatest Stretch)', '8–10 min', 'Easy', '—', 'Opens shoulders, hips & ankles before explosive court lunges', 'https://www.youtube.com/watch?v=OrvAMerIaug'],
-          ['Ankle / Calf Activation & Shadow Footwork', '3–5 min', 'Light', '—', 'Ankle rocks + crisp split-step drills for fast court starts', 'https://www.youtube.com/watch?v=MTX-CAy0WRY'],
-          ['Badminton Match Play (Singles / Fast Doubles)', '60–75 min', 'Zone 3–4', 'Natural', 'High visceral-fat burner (~500–700 kcal). Hydrate w/ electrolytes', ''],
-          ['Post-Match Cooldown Stretch (Hip Flexors, Calves, Shoulders)', '10 min', 'Easy', '—', '30s holds per side so legs stay fresh for Wed lower day', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
+          ['Flat Barbell Bench Press', '4 × 6–8', 'RPE 8', '2 min', 'Primary chest strength benchmark — zero leg/forearm fatigue before badminton', 'https://www.youtube.com/watch?v=gRVjAtPip0Y'],
+          ['Incline Dumbbell Press (30°)', '3 × 8–10', 'RPE 8', '90 s', 'Controlled deep stretch for upper chest; avoid excessive wrist strain', 'https://www.youtube.com/watch?v=0f6-uCUKqgA'],
+          ['Parallel Bar Dips (Bodyweight / Weighted)', '3 × 8–12', 'RPE 8', '75 s', 'Slight forward lean for lower chest; stop 1–2 reps before failure', 'https://www.youtube.com/watch?v=U7HeutDqS_w'],
+          ['Cable Chest Flyes', '3 × 12–15', 'RPE 8.5', '60 s', 'Smooth arc bringing elbows together — great chest pump, easy on joints', 'https://www.youtube.com/watch?v=8Um35Es-ROE'],
+          ['Rope Tricep Pushdowns', '3 × 12', 'RPE 8.5', '60 s', 'Elbows pinned to sides; strengthens overhead clear & smash lockout', 'https://www.youtube.com/watch?v=qS_aDZe6Qos'],
+          ['Hanging Leg Raises', '3 × 12', 'RPE 8', '60 s', 'Curl pelvis up smoothly without swinging', 'https://www.youtube.com/watch?v=Pr1ieGZ5atk'],
+          ['→ PART 2: Badminton Warm-Up Flow', '8–10 min', 'Easy', '—', 'Have 1 banana + electrolytes between gym & court; open hips/shoulders', 'https://www.youtube.com/watch?v=OrvAMerIaug'],
+          ['→ PART 2: Badminton Match Play (#1)', '60–75 min', 'Zone 3–4', 'Natural', 'High visceral-fat burn (~500–700 kcal) with completely fresh legs!', ''],
+          ['→ PART 2: Post-Match Cooldown Stretch', '10 min', 'Easy', '—', 'Hip flexors, calves, shoulders — 30s holds each side', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
         ],
-        finisher: 'Great high-burn start to the week. Eat +100–150 kcal clean carbs (e.g., extra banana) around court play.'
+        finisher: 'Double-Session Fuel: Eat ~2,150–2,200 kcal today (+200–250 kcal clean carbs between gym & badminton + 160 g protein).'
       },
       {
         key: 'tue',
-        label: 'Tue · Upper Strength',
-        sessionName: 'Tue · Upper Strength',
-        focus: 'Heavy Push + Pull + Calisthenics (~55 min)',
+        label: 'Tue · Pull Strength & Arms',
+        sessionName: 'Tue · Pull Strength & Arms',
+        focus: 'Gym Only (~55 min) · Back, Rotator-Cuff Recovery & Biceps (72h before Fri badminton)',
         imgKey: 'tue',
-        imgTitle: 'Tuesday: Upper Body Strength Visual Form Guide',
+        imgTitle: 'Tuesday: Pull Strength & Arms Visual Form Guide',
         exercises: [
-          ['Pull-Ups (Bodyweight or Weighted)', '4 × 6–10', 'RPE 8', '2 min', 'Full dead hang to chin over bar; add belt weight once hitting 4×10 cleanly', 'https://www.youtube.com/watch?v=1rRmIzEsl_4'],
-          ['Flat Barbell Bench Press', '4 × 6–8', 'RPE 8', '2 min', 'Primary strength benchmark — keep shoulder blades retracted & feet rooted', 'https://www.youtube.com/watch?v=gRVjAtPip0Y'],
-          ['Seated Cable Row', '3 × 8–10', 'RPE 8.5', '90 s', 'Drive elbows back, squeeze shoulder blades 1s at torso without leaning far back', 'https://www.youtube.com/watch?v=7o2oolbmzeI'],
-          ['Seated Dumbbell Overhead Press', '3 × 8–10', 'RPE 8', '90 s', 'Elbows slightly forward of torso; strengthens badminton overhead smash stability', 'https://www.youtube.com/watch?v=lfb3ffbrd4Q'],
-          ['Parallel Bar Dips (Bodyweight or Weighted)', '3 × 8–12', 'RPE 8.5', '75 s', 'Slight forward torso lean for chest; control 2s lower to 90° elbow bend', 'https://www.youtube.com/watch?v=U7HeutDqS_w'],
-          ['Rope Face Pulls', '3 × 15', 'RPE 8', '60 s', 'Pull rope toward forehead with elbows high; key rotator-cuff protection for badminton', 'https://www.youtube.com/watch?v=03irpA4veHM'],
-          ['Hanging Leg Raises', '3 × 10–15', 'RPE 8.5', '60 s', 'Curl pelvis upward without swinging; bend knees slightly if needed', 'https://www.youtube.com/watch?v=Pr1ieGZ5atk']
+          ['Pull-Ups (Bodyweight or Weighted)', '4 × 6–10', 'RPE 8', '2 min', 'Full dead hang to chin over bar; add belt weight once clearing 4×10 cleanly', 'https://www.youtube.com/watch?v=1rRmIzEsl_4'],
+          ['Seated Cable Row', '4 × 8–10', 'RPE 8.5', '90 s', 'Drive elbows back, squeeze shoulder blades 1s at torso without leaning far back', 'https://www.youtube.com/watch?v=7o2oolbmzeI'],
+          ['Single-Arm Dumbbell Row', '3 × 8–10 / side', 'RPE 8.5', '90 s', 'Rigid flat back, zero torso twist — pull dumbbell smoothly toward hip pocket', 'https://www.youtube.com/watch?v=tLnlWj7LQ34'],
+          ['Rope Face Pulls', '3 × 15', 'RPE 8', '60 s', 'Pull rope to forehead with high elbows — essential rotator-cuff recovery after Mon court', 'https://www.youtube.com/watch?v=03irpA4veHM'],
+          ['Incline Dumbbell Curls', '3 × 10–12', 'RPE 9', '60 s', 'Elbows pinned behind torso on 45° bench for full long-head bicep stretch', 'https://www.youtube.com/watch?v=HhHHBj3qTJ4'],
+          ['Dumbbell Hammer Curls', '3 × 10–12', 'RPE 9', '60 s', 'Neutral grip builds forearms & brachialis for stronger racquet control', 'https://www.youtube.com/watch?v=8XLxfXROrTo']
         ],
-        finisher: 'Optional: 15 min incline walk (10% grade, 5 km/h) if steps are under 8,000.'
+        finisher: 'Optional: 15 min Zone 2 incline walk if daily steps are under 8,500.'
       },
       {
         key: 'wed',
         label: 'Wed · Lower & Power',
-        sessionName: 'Wed · Lower & Power',
-        focus: 'Quads, Hamstrings & Badminton Power (~55 min · 48h before Fri court)',
+        sessionName: 'Wed · Lower & Badminton Power',
+        focus: 'Gym Only (~55 min) · 48h away from BOTH Mon & Fri Badminton so legs recover 100%',
         imgKey: 'wed',
         imgTitle: 'Wednesday: Lower Body & Badminton Power Visual Form Guide',
         exercises: [
@@ -1022,45 +1033,50 @@
           ['Standing Calf Raise', '3 × 12–15', 'RPE 9', '60 s', 'Full heel drop w/ 2s bottom stretch on elevated step for Achilles resilience', 'https://www.youtube.com/watch?v=3UWi44yN-wM'],
           ['Ab Wheel Rollout', '3 × 10–12', 'RPE 8.5', '60 s', 'Tuck pelvis (hollow body) and never let lower back sag at full reach', 'https://www.youtube.com/watch?v=PK4n7qJpOhM']
         ],
-        finisher: 'Spend 5 min stretching quads & hip flexors post-session so legs recover 100% by Friday badminton.'
+        finisher: 'Spend 5 min stretching quads & hip flexors after lifting so legs feel springy by Friday badminton.'
       },
       {
         key: 'thu',
-        label: 'Thu · Upper Hypertrophy',
-        sessionName: 'Thu · Upper Hypertrophy',
-        focus: 'Upper Body Volume & Calisthenics (~55 min · Zero leg fatigue for Fri)',
+        label: 'Thu · Shoulders & Calisthenics',
+        sessionName: 'Thu · Shoulders, Calisthenics & Arms',
+        focus: 'Gym Only (~55 min) · Overhead Press 24h before Fri court + Zero leg fatigue',
         imgKey: 'thu',
-        imgTitle: 'Thursday: Upper Hypertrophy & Calisthenics Visual Form Guide',
+        imgTitle: 'Thursday: Shoulders, Calisthenics & Arms Visual Form Guide',
         exercises: [
-          ['Incline Dumbbell Press (30°)', '4 × 8–10', 'RPE 8.5', '2 min', 'Deep controlled stretch at bottom; builds upper-chest definition as fat drops', 'https://www.youtube.com/watch?v=0f6-uCUKqgA'],
+          ['Seated Dumbbell Overhead Press', '4 × 8–10', 'RPE 8', '2 min', 'Elbows slightly forward of torso; done Thursday so shoulders are fresh for Friday smashes', 'https://www.youtube.com/watch?v=lfb3ffbrd4Q'],
           ['Neutral-Grip Pull-Ups', '4 × AMRAP', 'RPE 8.5', '2 min', 'Palms facing each other — shoulder-friendly for badminton players (target 8–12+)', 'https://www.youtube.com/watch?v=hDNy0jFYZvY'],
-          ['Single-Arm Dumbbell Row', '3 × 8–10 / side', 'RPE 8.5', '90 s', 'Keep torso rigid without twisting; pull dumbbell smoothly toward hip pocket', 'https://www.youtube.com/watch?v=tLnlWj7LQ34'],
-          ['Dumbbell Lateral Raises', '4 × 12–15', 'RPE 9', '60 s', 'Raise arms slightly forward (scapular plane) to shoulder height; avoid trap shrug', 'https://www.youtube.com/watch?v=PzsMitRdI_8'],
-          ['Tempo Push-Ups (3s Eccentric)', '3 × AMRAP', 'RPE 9', '75 s', 'Strict plank line, 3-second controlled lower, chest touches floor; stop 1 rep shy of form break', 'https://www.youtube.com/watch?v=Zi6c09DRGxk'],
-          ['Rope Tricep Pushdowns', '3 × 12–15', 'RPE 9', '60 s', 'Pin elbows strictly at your sides and spread the rope slightly at full lockout', 'https://www.youtube.com/watch?v=qS_aDZe6Qos'],
-          ['Incline Dumbbell Curl', '3 × 10–12', 'RPE 9', '60 s', 'Keep elbows pinned behind torso on 45° incline bench for full long-head stretch', 'https://www.youtube.com/watch?v=HhHHBj3qTJ4'],
-          ['Dumbbell Hammer Curl', '3 × 10–12', 'RPE 9', '60 s', 'Neutral grip builds forearms & brachialis — helps racquet grip endurance', 'https://www.youtube.com/watch?v=8XLxfXROrTo']
+          ['Dumbbell Lateral Raises', '4 × 12–15', 'RPE 9', '60 s', 'Raise arms slightly forward (scapular plane) to shoulder height; avoid shrugging', 'https://www.youtube.com/watch?v=PzsMitRdI_8'],
+          ['Tempo Push-Ups (3s Eccentric)', '3 × AMRAP', 'RPE 9', '75 s', 'Strict plank line, 3-second controlled lower, chest touches floor; stop 1 rep before form break', 'https://www.youtube.com/watch?v=Zi6c09DRGxk'],
+          ['Rope Face Pulls', '3 × 15', 'RPE 8', '60 s', 'Balanced rear-delt volume & external rotation for overhead joint health', 'https://www.youtube.com/watch?v=03irpA4veHM'],
+          ['Rope Tricep Pushdowns (Superset A)', '3 × 12', 'RPE 9', '60 s', 'Superset w/ Hammer Curls: pin elbows at sides and spread rope at bottom', 'https://www.youtube.com/watch?v=qS_aDZe6Qos'],
+          ['Dumbbell Hammer Curls (Superset B)', '3 × 12', 'RPE 9', '60 s', 'Controlled negative without swinging torso', 'https://www.youtube.com/watch?v=8XLxfXROrTo']
         ],
-        finisher: 'Finish w/ 15–20 min easy Zone 2 incline walk (HR 130–145 bpm) — zero impact on Friday badminton legs.'
+        finisher: 'Finish with 15 min easy Zone 2 incline walk (HR 130–145 bpm) — zero impact on Friday court legs.'
       },
       {
         key: 'fri',
-        label: 'Fri · Badminton #2',
-        sessionName: 'Fri · Badminton #2',
-        focus: '60–90 min Court Play + Mobility Warm-Up & Weekend Recovery',
-        imgKey: 'badminton',
-        imgTitle: 'Monday & Friday: Badminton Warm-Up & Recovery Mobility Guide',
+        label: 'Fri · Express Gym + Badminton #2',
+        sessionName: 'Fri · Express Upper + Badminton #2',
+        focus: 'Part 1: 40-Min Submaximal Upper & Core Primer → Part 2: 60–90 min Badminton #2',
+        imgKey: 'fri',
+        imgTitle: 'Friday Part 1: Express Upper & Core (Pre-Badminton) Visual Guide',
+        secondImgKey: 'badminton',
+        secondImgTitle: 'Friday Part 2: Badminton Dynamic Warm-Up & Recovery Guide',
         exercises: [
-          ['Dynamic Warm-Up Flow (Band Dislocates, Leg Swings, World\'s Greatest Stretch)', '8–10 min', 'Easy', '—', 'Extra attention to shoulder & hip mobility after Thu upper / Wed lower', 'https://www.youtube.com/watch?v=OrvAMerIaug'],
-          ['Ankle / Calf Activation & Shadow Footwork', '3–5 min', 'Light', '—', 'Prime Achilles and split-step timing before hard rallies', 'https://www.youtube.com/watch?v=MTX-CAy0WRY'],
-          ['Badminton Match Play (Singles / Fast Doubles)', '60–75 min', 'Zone 3–4', 'Natural', 'Close out your 5/5 workout week strong (~500–700 kcal burn)!', ''],
-          ['Post-Match Cooldown Stretch (Hip Flexors, Calves, Shoulders)', '10 min', 'Easy', '—', 'Kick off weekend recovery — aim for 8–10k steps Sat & Sun', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
+          ['Incline Dumbbell Press (30°)', '3 × 8–10', 'RPE 7.5–8', '90 s', 'Keep 2 reps in reserve — crisp upper-chest stimulus without pre-match fatigue', 'https://www.youtube.com/watch?v=0f6-uCUKqgA'],
+          ['Seated Cable Row (Controlled)', '3 × 10–12', 'RPE 7.5–8', '75 s', 'Moderate load, smooth squeeze — do NOT burn out grip/forearms before racquet play', 'https://www.youtube.com/watch?v=7o2oolbmzeI'],
+          ['Strict Push-Ups', '3 × AMRAP (-2)', 'RPE 8', '60 s', 'Leave 2 clean reps in reserve; sharp chest/core activation', 'https://www.youtube.com/watch?v=Zi6c09DRGxk'],
+          ['Rope Face Pulls', '3 × 15', 'Light / Crisp', '45 s', 'Wakes up rotator cuff & upper back directly before badminton smashes', 'https://www.youtube.com/watch?v=03irpA4veHM'],
+          ['Hanging Leg Raises', '3 × 12', 'RPE 8', '60 s', 'Controlled core activation; switch to Ab Wheel if grip feels tired', 'https://www.youtube.com/watch?v=Pr1ieGZ5atk'],
+          ['→ PART 2: Badminton Specific Warm-Up', '8–10 min', 'Easy', '—', 'Have 1 banana + electrolytes between gym & court; prime ankles & split-step', 'https://www.youtube.com/watch?v=MTX-CAy0WRY'],
+          ['→ PART 2: Badminton Match Play (#2)', '60–75 min', 'Zone 3–4', 'Natural', 'Close out your 5-day week strong (~500–700 kcal burn)!', ''],
+          ['→ PART 2: Post-Match Cooldown Stretch', '10 min', 'Easy', '—', 'Launch weekend recovery cleanly', 'https://www.youtube.com/watch?v=0kuXTh9foT0']
         ],
-        finisher: 'Sat & Sun are your recovery days! Hit 8,000–10,000 steps/day and stay on your ~1,900 kcal / 160 g protein target.'
+        finisher: 'Double-Session Fuel: ~2,150–2,200 kcal today. Sat & Sun are full recovery days (~1,825 kcal, 160 g protein, 8–10k steps).'
       }
     ];
 
-    let activeDay = 'tue';
+    let activeDay = 'mon';
     const dayTabsEl = document.getElementById('day-tabs');
     const dayDetailEl = document.getElementById('day-detail');
 
@@ -1078,6 +1094,9 @@
 
       const cur = WORKOUT_DAYS.find(d => d.key === activeDay);
       const imgSrc = VISUAL_IMAGES[cur.imgKey];
+      const secondImgSrc = cur.secondImgKey ? VISUAL_IMAGES[cur.secondImgKey] : '';
+
+      const posterGridClass = secondImgSrc ? 'grid grid-cols-1 lg:grid-cols-2 gap-3' : 'space-y-2';
 
       dayDetailEl.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
@@ -1090,15 +1109,27 @@
           </button>
         </div>
 
-        <!-- Visual Exercise Poster -->
-        <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
-          <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--card-border)] text-xs">
-            <span class="font-medium text-[var(--foreground)]">${cur.imgTitle}</span>
-            <button type="button" id="btn-zoom-poster" class="text-xs font-medium underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0">
-              Click image to enlarge
-            </button>
+        <!-- Visual Exercise Poster(s) -->
+        <div class="${posterGridClass}">
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--card-border)] text-xs">
+              <span class="font-medium text-[var(--foreground)]">${cur.imgTitle}</span>
+              <button type="button" data-zoom-src="primary" class="btn-zoom-poster text-xs font-medium underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap">
+                Enlarge
+              </button>
+            </div>
+            <img data-zoom-src="primary" src="${imgSrc}" alt="${cur.imgTitle}" class="poster-zoom-img w-full h-auto block cursor-zoom-in" />
           </div>
-          <img id="day-poster-img" src="${imgSrc}" alt="${cur.imgTitle}" class="w-full h-auto block cursor-zoom-in" />
+          ${secondImgSrc ? `
+          <div class="rounded-xl overflow-hidden border border-[var(--card-border)] bg-[var(--background)]">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-[var(--card-border)] text-xs">
+              <span class="font-medium text-[var(--foreground)]">${cur.secondImgTitle}</span>
+              <button type="button" data-zoom-src="secondary" class="btn-zoom-poster text-xs font-medium underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap">
+                Enlarge
+              </button>
+            </div>
+            <img data-zoom-src="secondary" src="${secondImgSrc}" alt="${cur.secondImgTitle}" class="poster-zoom-img w-full h-auto block cursor-zoom-in" />
+          </div>` : ''}
         </div>
 
         <!-- Exercise Table with Video Links -->
@@ -1137,8 +1168,14 @@
         </div>
       `;
 
-      document.getElementById('day-poster-img').addEventListener('click', () => openLightbox(imgSrc, cur.imgTitle));
-      document.getElementById('btn-zoom-poster').addEventListener('click', () => openLightbox(imgSrc, cur.imgTitle));
+      document.querySelectorAll('.poster-zoom-img, .btn-zoom-poster').forEach(el => {
+        el.addEventListener('click', () => {
+          const which = el.dataset.zoomSrc;
+          if (which === 'secondary' && secondImgSrc) openLightbox(secondImgSrc, cur.secondImgTitle);
+          else openLightbox(imgSrc, cur.imgTitle);
+        });
+      });
+
       document.getElementById('btn-quick-log-day').addEventListener('click', () => {
         setStatusUI('completed');
         inpSession.value = cur.sessionName;
