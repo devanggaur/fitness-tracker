@@ -204,14 +204,18 @@
           </div>
 
           <!-- Optional Extra Tracking -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label for="inp-steps" class="text-xs text-[var(--muted-foreground)] block mb-1">Steps (optional)</label>
               <input id="inp-steps" type="number" step="100" min="0" placeholder="e.g. 9500" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
             </div>
             <div>
-              <label for="inp-cals" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories / Protein (optional)</label>
+              <label for="inp-cals" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories Eaten / Protein (optional)</label>
               <input id="inp-cals" type="text" placeholder="e.g. 1950 kcal · 160g P" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+            </div>
+            <div>
+              <label for="inp-burnt" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories Burnt (optional)</label>
+              <input id="inp-burnt" type="number" step="10" min="0" placeholder="e.g. 650 kcal" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
             </div>
             <div>
               <label for="inp-notes" class="text-xs text-[var(--muted-foreground)] block mb-1">Notes (optional)</label>
@@ -610,6 +614,7 @@
         reason: '',
         steps: '',
         cals: '',
+        burnt: '',
         notes: 'Starting baseline · 26.5% BF · Visceral Fat 12 · 64.72 kg muscle'
       }
     ];
@@ -641,6 +646,7 @@
     const inpReason = document.getElementById('inp-reason');
     const inpSteps = document.getElementById('inp-steps');
     const inpCals = document.getElementById('inp-cals');
+    const inpBurnt = document.getElementById('inp-burnt');
     const inpNotes = document.getElementById('inp-notes');
     const sessionWrap = document.getElementById('session-wrap');
     const missedWrap = document.getElementById('missed-wrap');
@@ -710,6 +716,7 @@
         reason: currentStatus === 'missed' ? inpReason.value : '',
         steps: inpSteps.value ? parseInt(inpSteps.value, 10) : '',
         cals: inpCals.value.trim(),
+        burnt: inpBurnt.value ? parseInt(inpBurnt.value, 10) : '',
         notes: inpNotes.value.trim()
       };
 
@@ -732,6 +739,7 @@
       inpWeight.value = '';
       inpSteps.value = '';
       inpCals.value = '';
+      inpBurnt.value = '';
       inpNotes.value = '';
       showToast(`Saved ${date} (${weight.toFixed(2)} kg)`);
     });
@@ -743,6 +751,7 @@
       inpWeight.value = '';
       inpSteps.value = '';
       inpCals.value = '';
+      inpBurnt.value = '';
       inpNotes.value = '';
       setStatusUI('completed');
     });
@@ -811,7 +820,13 @@
           badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">☾ Rest</span>`;
         }
         const desc = l.status === 'missed' ? (l.reason || 'Missed workout') : (l.session || 'Rest day');
-        const extras = [l.timing, l.steps ? `${Number(l.steps).toLocaleString()} steps` : '', l.cals, l.notes].filter(Boolean).join(' · ');
+        const extras = [
+          l.timing,
+          l.steps ? `${Number(l.steps).toLocaleString()} steps` : '',
+          l.cals ? `Ate: ${l.cals}` : '',
+          l.burnt ? `Burnt: ${Number(l.burnt).toLocaleString()} kcal` : '',
+          l.notes
+        ].filter(Boolean).join(' · ');
         return `
           <tr>
             <td class="py-2.5 pr-3 font-mono whitespace-nowrap text-[var(--foreground)]">${l.date}</td>
@@ -840,6 +855,7 @@
           if (item.status === 'missed' && item.reason) inpReason.value = item.reason;
           inpSteps.value = item.steps || '';
           inpCals.value = item.cals || '';
+          inpBurnt.value = item.burnt || '';
           inpNotes.value = item.notes || '';
           btnCancelEdit.classList.remove('hidden');
           inpWeight.focus();
@@ -938,8 +954,8 @@
 
     // Export / Import buttons
     document.getElementById('btn-export-csv').addEventListener('click', () => {
-      const header = ['date', 'weight_kg', 'timing', 'status', 'session', 'missed_reason', 'steps', 'calories_protein', 'notes'];
-      const rows = logs.map(l => [l.date, l.weight, l.timing, l.status, l.session, l.reason, l.steps, l.cals, l.notes]
+      const header = ['date', 'weight_kg', 'timing', 'status', 'session', 'missed_reason', 'steps', 'calories_eaten_protein', 'calories_burnt_kcal', 'notes'];
+      const rows = logs.map(l => [l.date, l.weight, l.timing, l.status, l.session, l.reason, l.steps, l.cals, l.burnt, l.notes]
         .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
