@@ -216,11 +216,11 @@
             </div>
             <div>
               <label for="inp-cals" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories Eaten / Protein (optional)</label>
-              <input id="inp-cals" type="text" placeholder="e.g. 1950 kcal · 160g P" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+              <input id="inp-cals" type="text" placeholder="e.g. 1950 / 160g" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
             </div>
             <div>
-              <label for="inp-burnt" class="text-xs text-[var(--muted-foreground)] block mb-1">Calories Burnt (optional)</label>
-              <input id="inp-burnt" type="number" step="10" min="0" placeholder="e.g. 650 kcal" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
+              <label for="inp-burnt" class="text-xs text-[var(--muted-foreground)] block mb-1">Active Calories Burnt (optional)</label>
+              <input id="inp-burnt" type="number" step="10" min="0" placeholder="e.g. 1200 (Move ring)" class="w-full px-3 py-2 rounded-lg text-xs sm:text-sm font-mono bg-[var(--background)] text-[var(--foreground)] border border-[var(--card-border)]" />
             </div>
             <div>
               <label for="inp-notes" class="text-xs text-[var(--muted-foreground)] block mb-1">Notes (optional)</label>
@@ -229,13 +229,14 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="submit" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
                 Save Daily Entry
               </button>
               <button type="button" id="btn-cancel-edit" class="hidden px-3 py-2 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
                 Cancel Edit
               </button>
+              <span id="deficit-live-preview" class="hidden text-xs font-mono px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)]"></span>
             </div>
             <span id="log-toast" class="text-xs font-medium text-[var(--success)]"></span>
           </div>
@@ -258,7 +259,10 @@
       <!-- History Table + Export / Backup -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Check-In History</h2>
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Check-In History</h2>
+            <p id="history-deficit-summary" class="text-xs text-[var(--muted-foreground)]">Est. Deficit = BMR (1,860) + 0.8 × Active Burnt − Eaten</p>
+          </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button type="button" id="btn-sync-now" class="hidden px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--success)] font-medium cursor-pointer">↻ Sync Now</button>
             <button type="button" id="btn-export-csv" class="px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] text-[var(--foreground)] cursor-pointer">Export CSV</button>
@@ -271,13 +275,14 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[680px]">
             <thead>
               <tr class="border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
                 <th class="py-2 pr-3 font-medium">Date</th>
                 <th class="py-2 px-2.5 font-medium">Weight</th>
                 <th class="py-2 px-2.5 font-medium">Status</th>
                 <th class="py-2 px-2.5 font-medium">Workout / Reason</th>
+                <th class="py-2 px-2.5 font-medium">Est. Deficit</th>
                 <th class="py-2 px-2.5 font-medium">Details</th>
                 <th class="py-2 pl-2.5 font-medium text-right">Actions</th>
               </tr>
@@ -1177,6 +1182,46 @@
     suggestSessionForDate(inpDate.value);
     inpDate.addEventListener('change', () => suggestSessionForDate(inpDate.value));
 
+    const BMR_KCAL = 1860;
+    const ACTIVE_BURN_FACTOR = 0.8;
+    const deficitLivePreview = document.getElementById('deficit-live-preview');
+    const historyDeficitSummary = document.getElementById('history-deficit-summary');
+
+    function parseCaloriesEaten(calsStr) {
+      if (!calsStr) return null;
+      const cleaned = String(calsStr).replace(/,/g, '');
+      const m = cleaned.match(/(\d{3,5})/);
+      if (!m) return null;
+      const val = parseInt(m[1], 10);
+      return val >= 200 && val <= 15000 ? val : null;
+    }
+
+    function calcEstDeficit(calsStr, burntVal) {
+      const eaten = parseCaloriesEaten(calsStr);
+      const active = burntVal === '' || burntVal == null ? NaN : Number(burntVal);
+      if (!eaten || isNaN(active) || active <= 0) return null;
+      return Math.round(BMR_KCAL + ACTIVE_BURN_FACTOR * active - eaten);
+    }
+
+    function updateDeficitPreview() {
+      const def = calcEstDeficit(inpCals.value, inpBurnt.value);
+      if (def === null) {
+        deficitLivePreview.classList.add('hidden');
+        return;
+      }
+      deficitLivePreview.classList.remove('hidden');
+      if (def >= 0) {
+        deficitLivePreview.textContent = `Est. Deficit: ${def.toLocaleString()} kcal`;
+        deficitLivePreview.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--success)]';
+      } else {
+        deficitLivePreview.textContent = `Est. Surplus: +${Math.abs(def).toLocaleString()} kcal`;
+        deficitLivePreview.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--warning)]';
+      }
+    }
+
+    inpCals.addEventListener('input', updateDeficitPreview);
+    inpBurnt.addEventListener('input', updateDeficitPreview);
+
     function showToast(msg) {
       logToast.textContent = msg;
       setTimeout(() => { if (logToast.textContent === msg) logToast.textContent = ''; }, 3500);
@@ -1225,6 +1270,7 @@
       inpCals.value = '';
       inpBurnt.value = '';
       inpNotes.value = '';
+      updateDeficitPreview();
       showToast(syncCfg.token ? `Saved ${date} (${weight.toFixed(2)} kg) · Syncing...` : `Saved ${date} (${weight.toFixed(2)} kg) locally`);
       if (syncCfg.token) syncWithGist({ forcePush: true, silent: false });
     });
@@ -1240,6 +1286,7 @@
       inpBurnt.value = '';
       inpNotes.value = '';
       setStatusUI('completed');
+      updateDeficitPreview();
     });
 
     function daysBetween(d1, d2) {
@@ -1303,6 +1350,16 @@
       document.getElementById('log-kpi-rem').textContent = `${remaining.toFixed(2)} kg`;
       document.getElementById('log-kpi-bar').style.width = `${pctDone.toFixed(1)}%`;
 
+      // Average estimated deficit across rows with both eaten & active burnt
+      const deficits = logs.map(l => calcEstDeficit(l.cals, l.burnt)).filter(v => v !== null);
+      if (deficits.length) {
+        const avgDef = Math.round(deficits.reduce((s, v) => s + v, 0) / deficits.length);
+        const label = avgDef >= 0 ? `~${avgDef.toLocaleString()} kcal/day deficit` : `~+${Math.abs(avgDef).toLocaleString()} kcal/day surplus`;
+        historyDeficitSummary.textContent = `Avg Est. Deficit (${deficits.length} logged days): ${label} · Formula: BMR ${BMR_KCAL.toLocaleString()} + 0.8×Active − Eaten`;
+      } else {
+        historyDeficitSummary.textContent = `Est. Deficit = BMR (${BMR_KCAL.toLocaleString()}) + 0.8 × Active Burnt − Eaten`;
+      }
+
       // Render history table (newest first)
       const tbody = document.getElementById('log-history-body');
       const rev = [...logs].reverse();
@@ -1315,12 +1372,19 @@
         } else {
           badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">☾ Rest</span>`;
         }
+        const estDef = calcEstDeficit(l.cals, l.burnt);
+        let defCell = '<span class="text-xs text-[var(--muted-foreground)]">—</span>';
+        if (estDef !== null) {
+          defCell = estDef >= 0
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--success)]">−${estDef.toLocaleString()} kcal</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--warning)]">+${Math.abs(estDef).toLocaleString()} kcal</span>`;
+        }
         const desc = escapeHtml(l.status === 'missed' ? (l.reason || 'Missed workout') : (l.session || 'Rest day'));
         const extras = [
           l.timing,
           l.steps ? `${Number(l.steps).toLocaleString()} steps` : '',
           l.cals ? `Ate: ${l.cals}` : '',
-          l.burnt ? `Burnt: ${Number(l.burnt).toLocaleString()} kcal` : '',
+          l.burnt ? `Active: ${Number(l.burnt).toLocaleString()} kcal` : '',
           l.notes
         ].filter(Boolean).map(escapeHtml).join(' · ');
         return `
@@ -1329,6 +1393,7 @@
             <td class="py-2.5 px-2.5 font-mono font-semibold whitespace-nowrap text-[var(--foreground)]">${l.weight.toFixed(2)} kg</td>
             <td class="py-2.5 px-2.5 whitespace-nowrap">${badge}</td>
             <td class="py-2.5 px-2.5 text-[var(--foreground)]">${desc}</td>
+            <td class="py-2.5 px-2.5 whitespace-nowrap">${defCell}</td>
             <td class="py-2.5 px-2.5 text-xs text-[var(--muted-foreground)]">${extras || '—'}</td>
             <td class="py-2.5 pl-2.5 text-right whitespace-nowrap space-x-2">
               <button type="button" data-edit="${escapeHtml(l.date)}" class="btn-edit text-xs underline text-[var(--link)] cursor-pointer bg-transparent border-0 p-0">Edit</button>
@@ -1354,6 +1419,7 @@
           inpBurnt.value = item.burnt || '';
           inpNotes.value = item.notes || '';
           btnCancelEdit.classList.remove('hidden');
+          updateDeficitPreview();
           inpWeight.focus();
         });
       });
@@ -1453,9 +1519,12 @@
 
     // Export / Import buttons
     document.getElementById('btn-export-csv').addEventListener('click', () => {
-      const header = ['date', 'weight_kg', 'timing', 'status', 'session', 'missed_reason', 'steps', 'calories_eaten_protein', 'calories_burnt_kcal', 'notes'];
-      const rows = logs.map(l => [l.date, l.weight, l.timing, l.status, l.session, l.reason, l.steps, l.cals, l.burnt, l.notes]
-        .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+      const header = ['date', 'weight_kg', 'timing', 'status', 'session', 'missed_reason', 'steps', 'calories_eaten_protein', 'active_calories_burnt_kcal', 'est_deficit_kcal', 'notes'];
+      const rows = logs.map(l => {
+        const estDef = calcEstDeficit(l.cals, l.burnt);
+        return [l.date, l.weight, l.timing, l.status, l.session, l.reason, l.steps, l.cals, l.burnt, estDef === null ? '' : estDef, l.notes]
+          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+      });
       const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
