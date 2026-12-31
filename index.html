@@ -245,14 +245,76 @@
 
       <!-- Actual vs. Target Progress Chart -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Actual Weight vs. 16-Week Target</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Solid dots show logged check-ins (green = workout done, amber = missed workout, blue = baseline/rest) against your 0.85 kg/wk target curve.</p>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Weight Trend &amp; 7-Day Moving Average</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Zoom into recent days to see day-to-day changes clearly, or zoom out to the full 16-week goal.</p>
+          </div>
+          <div class="flex items-center gap-1 self-start sm:self-auto" role="group" aria-label="Weight chart range">
+            <button type="button" data-chart-range="14" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">14 Days</button>
+            <button type="button" data-chart-range="30" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">30 Days</button>
+            <button type="button" data-chart-range="full" class="chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">16-Wk Goal</button>
           </div>
         </div>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--success)"></span>Workout Done</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--warning)"></span>Missed</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--chart-1)"></span>Daily Weight</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block" style="background: var(--chart-2)"></span>7-Day Avg</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-[var(--muted-foreground)] inline-block"></span>Target Pace</span>
+        </div>
         <div class="w-full overflow-x-auto">
-          <svg id="log-chart-svg" viewBox="0 0 720 240" class="w-full min-w-[480px] h-auto block" role="img" aria-label="Logged weight progress chart"></svg>
+          <svg id="log-chart-svg" viewBox="0 0 720 245" class="w-full min-w-[480px] h-auto block" role="img" aria-label="Logged weight progress chart"></svg>
+        </div>
+      </div>
+
+      <!-- Day-by-Day Progress Strip & Daily Metric Bars -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Day-by-Day Progress</h2>
+            <p id="daily-progress-subtitle" class="text-xs text-[var(--muted-foreground)]">Every calendar day aligned Mon–Sun so you spot daily drops, streaks, and missed gaps immediately.</p>
+          </div>
+          <div class="flex items-center gap-1 self-start sm:self-auto" role="group" aria-label="Daily progress window">
+            <button type="button" data-daily-weeks="2" class="daily-weeks-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">Last 2 Wks</button>
+            <button type="button" data-daily-weeks="4" class="daily-weeks-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">Last 4 Wks</button>
+          </div>
+        </div>
+
+        <!-- Mon-Sun Weekday Header (shown sm+) -->
+        <div class="hidden sm:grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-[var(--muted-foreground)]">
+          <div>Mon · Push+B</div>
+          <div>Tue · Pull</div>
+          <div>Wed · Legs</div>
+          <div>Thu · Shldrs</div>
+          <div>Fri · Exp+B</div>
+          <div>Sat · Opt</div>
+          <div>Sun · Opt</div>
+        </div>
+
+        <!-- Calendar Day Tiles -->
+        <div id="daily-tiles-grid" class="grid grid-cols-2 sm:grid-cols-7 gap-1.5"></div>
+
+        <!-- Selected Day Snapshot Card -->
+        <div id="daily-selected-card" class="rounded-xl bg-[var(--background)] border border-[var(--card-border)] p-3.5 space-y-2"></div>
+
+        <!-- Daily Metric Bar Chart Switcher -->
+        <div class="pt-2 border-t border-[var(--card-border)] space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">Daily Breakdown by Metric</h3>
+              <p id="daily-bar-caption" class="text-xs text-[var(--muted-foreground)]">Day-over-day weight change vs. prior check-in (green = drop, amber = water/food bump).</p>
+            </div>
+            <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+              <button type="button" data-daily-metric="delta" class="daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">Weight Δ</button>
+              <button type="button" data-daily-metric="deficit" class="daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">Est. Deficit</button>
+              <button type="button" data-daily-metric="steps" class="daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">Steps</button>
+              <button type="button" data-daily-metric="protein" class="daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]">Protein</button>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg id="daily-bars-svg" viewBox="0 0 720 195" class="w-full min-w-[480px] h-auto block" role="img" aria-label="Day by day metric bar chart"></svg>
+          </div>
         </div>
       </div>
 
@@ -1196,6 +1258,22 @@
       return val >= 200 && val <= 15000 ? val : null;
     }
 
+    function parseProteinGrams(calsStr) {
+      if (!calsStr) return null;
+      const s = String(calsStr).trim();
+      const afterSep = s.match(/(?:\/|·|\|)\s*(\d{2,3})\s*(?:gm?|g\b|p\b|\s|$)/i);
+      if (afterSep) {
+        const v = parseInt(afterSep[1], 10);
+        if (v >= 10 && v <= 350) return v;
+      }
+      const explicit = s.match(/(\d{2,3})\s*(?:gm|g)\s*(?:p|protein)?\b/i);
+      if (explicit) {
+        const v = parseInt(explicit[1], 10);
+        if (v >= 10 && v <= 350) return v;
+      }
+      return null;
+    }
+
     function calcEstDeficit(calsStr, burntVal) {
       const eaten = parseCaloriesEaten(calsStr);
       const active = burntVal === '' || burntVal == null ? NaN : Number(burntVal);
@@ -1360,6 +1438,22 @@
         historyDeficitSummary.textContent = `Est. Deficit = BMR (${BMR_KCAL.toLocaleString()}) + 0.8 × Active Burnt − Eaten`;
       }
 
+      // Precompute day-over-day deltas & rolling 7-day averages on chronological logs
+      const deltaByDate = new Map();
+      const prevDateByDate = new Map();
+      const avg7ByDate = new Map();
+      logs.forEach((l, i) => {
+        if (i > 0) {
+          deltaByDate.set(l.date, +(l.weight - logs[i - 1].weight).toFixed(2));
+          prevDateByDate.set(l.date, logs[i - 1].date);
+        }
+        const win = logs.filter(x => {
+          const d = daysBetween(x.date, l.date);
+          return d >= 0 && d <= 6;
+        });
+        avg7ByDate.set(l.date, +(win.reduce((s, x) => s + x.weight, 0) / win.length).toFixed(2));
+      });
+
       // Render history table (newest first)
       const tbody = document.getElementById('log-history-body');
       const rev = [...logs].reverse();
@@ -1371,6 +1465,13 @@
           badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--warning)]">✕ Missed</span>`;
         } else {
           badge = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">☾ Rest</span>`;
+        }
+        const dayDelta = deltaByDate.has(l.date) ? deltaByDate.get(l.date) : null;
+        let deltaTag = '';
+        if (dayDelta !== null) {
+          if (dayDelta < 0) deltaTag = `<span class="ml-1.5 text-xs font-mono text-[var(--success)]">▼${Math.abs(dayDelta).toFixed(2)}</span>`;
+          else if (dayDelta > 0) deltaTag = `<span class="ml-1.5 text-xs font-mono text-[var(--warning)]">▲${dayDelta.toFixed(2)}</span>`;
+          else deltaTag = `<span class="ml-1.5 text-xs font-mono text-[var(--muted-foreground)]">0.00</span>`;
         }
         const estDef = calcEstDeficit(l.cals, l.burnt);
         let defCell = '<span class="text-xs text-[var(--muted-foreground)]">—</span>';
@@ -1390,7 +1491,7 @@
         return `
           <tr>
             <td class="py-2.5 pr-3 font-mono whitespace-nowrap text-[var(--foreground)]">${escapeHtml(l.date)}</td>
-            <td class="py-2.5 px-2.5 font-mono font-semibold whitespace-nowrap text-[var(--foreground)]">${l.weight.toFixed(2)} kg</td>
+            <td class="py-2.5 px-2.5 font-mono font-semibold whitespace-nowrap text-[var(--foreground)]">${l.weight.toFixed(2)} kg${deltaTag}</td>
             <td class="py-2.5 px-2.5 whitespace-nowrap">${badge}</td>
             <td class="py-2.5 px-2.5 text-[var(--foreground)]">${desc}</td>
             <td class="py-2.5 px-2.5 whitespace-nowrap">${defCell}</td>
@@ -1406,21 +1507,7 @@
       document.querySelectorAll('.btn-edit').forEach(b => {
         b.addEventListener('click', () => {
           const item = logs.find(x => x.date === b.dataset.edit);
-          if (!item) return;
-          editingDate = item.date;
-          inpDate.value = item.date;
-          inpWeight.value = item.weight;
-          inpTiming.value = item.timing || 'Post-Workout';
-          setStatusUI(item.status || 'completed');
-          if (item.status === 'completed' && item.session) inpSession.value = item.session;
-          if (item.status === 'missed' && item.reason) inpReason.value = item.reason;
-          inpSteps.value = item.steps || '';
-          inpCals.value = item.cals || '';
-          inpBurnt.value = item.burnt || '';
-          inpNotes.value = item.notes || '';
-          btnCancelEdit.classList.remove('hidden');
-          updateDeficitPreview();
-          inpWeight.focus();
+          if (item) loadEntryIntoForm(item);
         });
       });
 
@@ -1440,81 +1527,603 @@
         });
       });
 
-      renderLogChart();
+      renderDailyProgress(deltaByDate, prevDateByDate);
+      renderLogChart(avg7ByDate, deltaByDate);
     }
 
-    function renderLogChart() {
+    function loadEntryIntoForm(item) {
+      editingDate = item.date;
+      inpDate.value = item.date;
+      inpWeight.value = item.weight;
+      inpTiming.value = item.timing || 'Post-Workout';
+      setStatusUI(item.status || 'completed');
+      if (item.status === 'completed' && item.session) inpSession.value = item.session;
+      if (item.status === 'missed' && item.reason) inpReason.value = item.reason;
+      inpSteps.value = item.steps || '';
+      inpCals.value = item.cals || '';
+      inpBurnt.value = item.burnt || '';
+      inpNotes.value = item.notes || '';
+      btnCancelEdit.classList.remove('hidden');
+      updateDeficitPreview();
+      document.getElementById('daily-log-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inpWeight.focus();
+    }
+
+    function startNewEntryForDate(dateStr) {
+      editingDate = null;
+      btnCancelEdit.classList.add('hidden');
+      inpDate.value = dateStr;
+      suggestSessionForDate(dateStr);
+      inpWeight.value = '';
+      inpSteps.value = '';
+      inpCals.value = '';
+      inpBurnt.value = '';
+      inpNotes.value = '';
+      setStatusUI('completed');
+      updateDeficitPreview();
+      document.getElementById('daily-log-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inpWeight.focus();
+    }
+
+    function addDays(dateStr, delta) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      return getLocalDateStr(dt);
+    }
+
+    function formatShortDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[dt.getMonth()]} ${dt.getDate()}`;
+    }
+
+    function formatDayHeading(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${days[dt.getDay()]}, ${months[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+    }
+
+    function targetWeightAtDate(dateStr) {
+      const d = Math.max(0, daysBetween(START_DATE, dateStr));
+      let wt = START_WEIGHT;
+      if (d <= 7) wt -= (d / 7) * 1.65;
+      else if (d <= 14) wt -= 1.65 + ((d - 7) / 7) * 1.20;
+      else wt -= 2.85 + ((d - 14) / 7) * 0.85;
+      return Math.max(77.0, +wt.toFixed(2));
+    }
+
+    let chartRange = '14';
+    let dailyWeeks = 2;
+    let dailyMetric = 'delta';
+    let selectedDailyDate = null;
+
+    document.querySelectorAll('.chart-range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartRange = btn.dataset.chartRange;
+        document.querySelectorAll('.chart-range-btn').forEach(b => {
+          const act = b.dataset.chartRange === chartRange;
+          b.className = act
+            ? 'chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'chart-range-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]';
+        });
+        renderLogDashboard();
+      });
+    });
+
+    document.querySelectorAll('.daily-weeks-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dailyWeeks = parseInt(btn.dataset.dailyWeeks, 10) || 2;
+        document.querySelectorAll('.daily-weeks-btn').forEach(b => {
+          const act = parseInt(b.dataset.dailyWeeks, 10) === dailyWeeks;
+          b.className = act
+            ? 'daily-weeks-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'daily-weeks-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]';
+        });
+        renderLogDashboard();
+      });
+    });
+
+    document.querySelectorAll('.daily-metric-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dailyMetric = btn.dataset.dailyMetric;
+        document.querySelectorAll('.daily-metric-btn').forEach(b => {
+          const act = b.dataset.dailyMetric === dailyMetric;
+          b.className = act
+            ? 'daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'daily-metric-btn px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--card-border)]';
+        });
+        renderLogDashboard();
+      });
+    });
+
+    function renderLogChart(avg7ByDate, deltaByDate) {
       const svg = document.getElementById('log-chart-svg');
-      const W = 720, H = 240;
-      const padL = 52, padR = 24, padT = 20, padB = 34;
+      const W = 720, H = 245;
+      const padL = 56, padR = 26, padT = 22, padB = 34;
       const innerW = W - padL - padR;
       const innerH = H - padT - padB;
-
-      const maxDayLogged = Math.max(28, ...logs.map(l => Math.max(0, daysBetween(START_DATE, l.date))));
-      const totalDays = Math.min(126, Math.max(112, maxDayLogged + 7));
-      const allWeights = logs.map(l => l.weight);
-      const minY = Math.min(75, Math.floor(Math.min(...allWeights) - 1));
-      const maxY = Math.max(95, Math.ceil(Math.max(...allWeights) + 1));
-
-      const xPos = day => padL + (Math.max(0, Math.min(totalDays, day)) / totalDays) * innerW;
-      const yPos = wt => padT + ((maxY - wt) / (maxY - minY)) * innerH;
+      const todayStr = getLocalDateStr();
+      const latestLogDate = logs.length ? logs[logs.length - 1].date : START_DATE;
 
       let out = '';
 
-      // Ideal target band (76-79 kg)
-      const bandTop = yPos(79);
-      const bandBot = yPos(76);
-      out += `<rect x="${padL}" y="${bandTop}" width="${innerW}" height="${Math.max(2, bandBot - bandTop)}" fill="var(--success)" opacity="0.14" rx="2" />`;
-      out += `<text x="${W - padR - 6}" y="${bandTop + 14}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Ideal Zone (76–79 kg)</text>`;
+      if (chartRange === 'full') {
+        const maxDayLogged = Math.max(28, ...logs.map(l => Math.max(0, daysBetween(START_DATE, l.date))));
+        const totalDays = Math.min(126, Math.max(112, maxDayLogged + 7));
+        const allWeights = logs.map(l => l.weight);
+        const minY = Math.min(75, Math.floor(Math.min(...allWeights) - 1));
+        const maxY = Math.max(95, Math.ceil(Math.max(...allWeights) + 1));
 
-      // Horizontal gridlines
-      for (let val = 95; val >= 75; val -= 5) {
-        if (val > maxY || val < minY) continue;
-        const y = yPos(val);
-        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />`;
-        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val} kg</text>`;
-      }
+        const xPos = day => padL + (Math.max(0, Math.min(totalDays, day)) / totalDays) * innerW;
+        const yPos = wt => padT + ((maxY - wt) / (maxY - minY)) * innerH;
 
-      // X-axis week ticks
-      for (let wk = 0; wk <= Math.floor(totalDays / 7); wk += 2) {
-        const x = xPos(wk * 7);
-        out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--card-border)" opacity="0.4" />`;
-        out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Wk ${wk}</text>`;
-      }
+        const bandTop = yPos(79);
+        const bandBot = yPos(76);
+        out += `<rect x="${padL}" y="${bandTop}" width="${innerW}" height="${Math.max(2, bandBot - bandTop)}" fill="var(--success)" opacity="0.14" rx="2" />`;
+        out += `<text x="${W - padR - 6}" y="${bandTop + 14}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">Ideal Zone (76–79 kg)</text>`;
 
-      // Target trajectory dashed line (0.85 kg/wk + initial water adjustment)
-      const targetPts = [];
-      for (let wk = 0; wk <= Math.floor(totalDays / 7); wk++) {
-        let wt = START_WEIGHT;
-        if (wk >= 1) wt -= 1.65;
-        if (wk >= 2) wt -= 1.20;
-        if (wk >= 3) wt -= (wk - 2) * 0.85;
-        targetPts.push({ d: wk * 7, w: Math.max(77.0, wt) });
-      }
-      const targetPath = targetPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
-      out += `<path d="${targetPath}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5 5" opacity="0.7" />`;
-
-      // Actual logged line
-      const actualPts = logs.map(l => ({ d: Math.max(0, daysBetween(START_DATE, l.date)), w: l.weight, status: l.status, date: l.date }));
-      if (actualPts.length >= 2) {
-        const actPath = actualPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
-        out += `<path d="${actPath}" fill="none" stroke="var(--chart-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
-      }
-
-      // Plot dots
-      actualPts.forEach((p, idx) => {
-        const cx = xPos(p.d);
-        const cy = yPos(p.w);
-        const col = p.status === 'completed' ? 'var(--success)' : (p.status === 'missed' ? 'var(--warning)' : 'var(--chart-1)');
-        out += `<circle cx="${cx}" cy="${cy}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"><title>${escapeHtml(p.date)}: ${p.w} kg (${escapeHtml(p.status)})</title></circle>`;
-        if (idx === actualPts.length - 1) {
-          const anchor = p.d > totalDays * 0.8 ? 'end' : 'start';
-          const lx = anchor === 'end' ? cx - 8 : cx + 8;
-          out += `<text x="${lx}" y="${cy + 4}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${p.w} kg</text>`;
+        for (let val = Math.ceil(maxY / 5) * 5; val >= Math.floor(minY / 5) * 5; val -= 5) {
+          if (val > maxY || val < minY) continue;
+          const y = yPos(val);
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />`;
+          out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val} kg</text>`;
         }
-      });
+
+        for (let wk = 0; wk <= Math.floor(totalDays / 7); wk += 2) {
+          const x = xPos(wk * 7);
+          out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--card-border)" opacity="0.4" />`;
+          out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Wk ${wk}</text>`;
+        }
+
+        const targetPts = [];
+        for (let wk = 0; wk <= Math.floor(totalDays / 7); wk++) {
+          targetPts.push({ d: wk * 7, w: targetWeightAtDate(addDays(START_DATE, wk * 7)) });
+        }
+        const targetPath = targetPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
+        out += `<path d="${targetPath}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5 5" opacity="0.7" />`;
+
+        const actualPts = logs.map(l => ({
+          d: Math.max(0, daysBetween(START_DATE, l.date)),
+          w: l.weight,
+          avg7: avg7ByDate.get(l.date) ?? l.weight,
+          status: l.status,
+          date: l.date
+        }));
+        if (actualPts.length >= 2) {
+          const actPath = actualPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.w).toFixed(1)}`).join(' ');
+          out += `<path d="${actPath}" fill="none" stroke="var(--chart-1)" stroke-width="2" opacity="0.6" stroke-linecap="round" stroke-linejoin="round" />`;
+          const avgPath = actualPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(p.d).toFixed(1)} ${yPos(p.avg7).toFixed(1)}`).join(' ');
+          out += `<path d="${avgPath}" fill="none" stroke="var(--chart-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+        }
+
+        actualPts.forEach((p, idx) => {
+          const cx = xPos(p.d);
+          const cy = yPos(p.w);
+          const col = p.status === 'completed' ? 'var(--success)' : (p.status === 'missed' ? 'var(--warning)' : 'var(--chart-1)');
+          const isSel = p.date === selectedDailyDate;
+          out += `<circle data-pick-date="${escapeHtml(p.date)}" class="chart-pick-dot cursor-pointer" cx="${cx}" cy="${cy}" r="${isSel ? 7 : 5}" fill="${col}" stroke="${isSel ? 'var(--foreground)' : 'var(--card)'}" stroke-width="2"><title>${escapeHtml(p.date)}: ${p.w.toFixed(2)} kg (7d avg ${p.avg7.toFixed(2)} kg)</title></circle>`;
+          if (idx === actualPts.length - 1) {
+            const anchor = p.d > totalDays * 0.8 ? 'end' : 'start';
+            const lx = anchor === 'end' ? cx - 8 : cx + 8;
+            out += `<text x="${lx}" y="${cy + 4}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${p.w.toFixed(2)} kg</text>`;
+          }
+        });
+      } else {
+        // Zoomed 14-day or 30-day day-by-day view
+        const rangeDays = parseInt(chartRange, 10) || 14;
+        const endDate = latestLogDate > todayStr ? latestLogDate : todayStr;
+        const startDate = addDays(endDate, -(rangeDays - 1));
+        const visLogs = logs.filter(l => l.date >= startDate && l.date <= endDate);
+        const targetEndW = targetWeightAtDate(endDate);
+
+        const yValues = visLogs.length
+          ? [...visLogs.map(l => l.weight), ...visLogs.map(l => avg7ByDate.get(l.date) ?? l.weight)]
+          : [START_WEIGHT, targetEndW];
+        let minY = Math.floor((Math.min(...yValues) - 0.5) * 2) / 2;
+        let maxY = Math.ceil((Math.max(...yValues) + 0.5) * 2) / 2;
+        if (maxY - minY < 2.5) {
+          const mid = (maxY + minY) / 2;
+          minY = Math.floor((mid - 1.5) * 2) / 2;
+          maxY = Math.ceil((mid + 1.5) * 2) / 2;
+        }
+
+        const xPos = dStr => padL + (daysBetween(startDate, dStr) / Math.max(1, rangeDays - 1)) * innerW;
+        const yPos = wt => padT + ((maxY - wt) / (maxY - minY)) * innerH;
+
+        // Horizontal Y gridlines (5 steps)
+        const stepY = (maxY - minY) <= 4 ? 0.5 : ((maxY - minY) <= 8 ? 1 : 2);
+        for (let val = Math.ceil(minY / stepY) * stepY; val <= maxY + 0.001; val += stepY) {
+          const y = yPos(val);
+          if (y < padT - 2 || y > H - padB + 2) continue;
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--card-border)" stroke-dasharray="3 3" />`;
+          out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${val.toFixed(1)}</text>`;
+        }
+
+        // X-axis calendar date ticks
+        const tickEvery = rangeDays <= 14 ? 2 : 5;
+        const minGapToEnd = Math.max(2, Math.ceil(tickEvery / 2));
+        for (let i = 0; i < rangeDays; i++) {
+          const dStr = addDays(startDate, i);
+          if (i === 0 || i === rangeDays - 1 || (i % tickEvery === 0 && (rangeDays - 1 - i) >= minGapToEnd)) {
+            const x = xPos(dStr);
+            out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--card-border)" opacity="0.35" />`;
+            out += `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${formatShortDate(dStr)}</text>`;
+          }
+        }
+
+        // Target pace dashed line clipped to visible Y bounds
+        const tPts = [];
+        for (let i = 0; i < rangeDays; i++) {
+          const dStr = addDays(startDate, i);
+          const tw = targetWeightAtDate(dStr);
+          if (tw >= minY && tw <= maxY) tPts.push({ x: xPos(dStr), y: yPos(tw) });
+        }
+        if (tPts.length >= 2) {
+          const tPath = tPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          out += `<path d="${tPath}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.65" />`;
+        }
+
+        if (!visLogs.length) {
+          out += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="13">No check-ins logged in this ${rangeDays}-day window yet.</text>`;
+        } else {
+          // Daily line + 7-day rolling avg curve
+          if (visLogs.length >= 2) {
+            const actPath = visLogs.map((l, i) => `${i === 0 ? 'M' : 'L'} ${xPos(l.date).toFixed(1)} ${yPos(l.weight).toFixed(1)}`).join(' ');
+            out += `<path d="${actPath}" fill="none" stroke="var(--chart-1)" stroke-width="2" opacity="0.65" stroke-linecap="round" stroke-linejoin="round" />`;
+            const avgPath = visLogs.map((l, i) => `${i === 0 ? 'M' : 'L'} ${xPos(l.date).toFixed(1)} ${yPos(avg7ByDate.get(l.date) ?? l.weight).toFixed(1)}`).join(' ');
+            out += `<path d="${avgPath}" fill="none" stroke="var(--chart-2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+          }
+
+          // Identify min/max indices for crisp non-cluttered labels
+          let minIdx = 0, maxIdx = 0;
+          visLogs.forEach((l, i) => {
+            if (l.weight < visLogs[minIdx].weight) minIdx = i;
+            if (l.weight > visLogs[maxIdx].weight) maxIdx = i;
+          });
+
+          visLogs.forEach((l, idx) => {
+            const cx = xPos(l.date);
+            const cy = yPos(l.weight);
+            const col = l.status === 'completed' ? 'var(--success)' : (l.status === 'missed' ? 'var(--warning)' : 'var(--chart-1)');
+            const isSel = l.date === selectedDailyDate;
+            const dVal = deltaByDate.has(l.date) ? deltaByDate.get(l.date) : null;
+            const dTxt = dVal === null ? '' : ` (${dVal > 0 ? '+' : ''}${dVal.toFixed(2)} kg)`;
+            out += `<circle data-pick-date="${escapeHtml(l.date)}" class="chart-pick-dot cursor-pointer" cx="${cx}" cy="${cy}" r="${isSel ? 7 : 5.5}" fill="${col}" stroke="${isSel ? 'var(--foreground)' : 'var(--card)'}" stroke-width="2"><title>${escapeHtml(l.date)}: ${l.weight.toFixed(2)} kg${dTxt} · 7d avg ${(avg7ByDate.get(l.date) ?? l.weight).toFixed(2)} kg</title></circle>`;
+
+            const shouldLabel = idx === visLogs.length - 1 || idx === 0 || idx === minIdx || idx === maxIdx || visLogs.length <= 7;
+            if (shouldLabel) {
+              const labelY = cy - 11 < padT + 10 ? cy + 18 : cy - 11;
+              const anchor = idx === 0 ? 'start' : (idx === visLogs.length - 1 ? 'end' : 'middle');
+              out += `<text x="${cx}" y="${labelY}" text-anchor="${anchor}" fill="var(--foreground)" font-size="12" font-weight="600">${l.weight.toFixed(2)}</text>`;
+            }
+          });
+        }
+      }
 
       svg.innerHTML = out;
+      svg.querySelectorAll('.chart-pick-dot').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedDailyDate = el.dataset.pickDate;
+          renderLogDashboard();
+        });
+      });
+    }
+
+    function renderDailyProgress(deltaByDate, prevDateByDate) {
+      const todayStr = getLocalDateStr();
+      const latestLogDate = logs.length ? logs[logs.length - 1].date : todayStr;
+      const anchorDate = latestLogDate > todayStr ? latestLogDate : todayStr;
+
+      // Build Mon–Sun aligned grid covering dailyWeeks (2 or 4 weeks) ending on anchor's Sunday
+      const [ay, am, ad] = anchorDate.split('-').map(Number);
+      const anchorDt = new Date(ay, am - 1, ad);
+      const anchorDowMon0 = (anchorDt.getDay() + 6) % 7; // Mon=0..Sun=6
+      const weekEndSun = addDays(anchorDate, 6 - anchorDowMon0);
+      const totalTiles = dailyWeeks * 7;
+      const gridStartMon = addDays(weekEndSun, -(totalTiles - 1));
+
+      const logByDate = new Map(logs.map(l => [l.date, l]));
+      const dates = [];
+      for (let i = 0; i < totalTiles; i++) dates.push(addDays(gridStartMon, i));
+
+      // Default selected date to latest logged date inside window (preserve older logged date if clicked from 30d/16wk chart)
+      if (!selectedDailyDate || (!dates.includes(selectedDailyDate) && !logByDate.has(selectedDailyDate))) {
+        const latestInWin = [...dates].reverse().find(d => logByDate.has(d));
+        selectedDailyDate = latestInWin || (dates.includes(todayStr) ? todayStr : dates[dates.length - 1]);
+      }
+
+      // Compute window stats (excluding future dates after anchorDate)
+      const pastOrTodayDates = dates.filter(d => d <= anchorDate);
+      const loggedInWin = pastOrTodayDates.filter(d => logByDate.has(d)).length;
+      const workoutsInWin = pastOrTodayDates.filter(d => logByDate.has(d) && logByDate.get(d).status === 'completed').length;
+      const gapsInWin = pastOrTodayDates.length - loggedInWin;
+
+      // Current consecutive logged-day streak ending at latestLogDate
+      let streak = 0;
+      let cursor = latestLogDate;
+      while (logByDate.has(cursor)) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+
+      const subEl = document.getElementById('daily-progress-subtitle');
+      subEl.textContent = `${formatShortDate(gridStartMon)} – ${formatShortDate(anchorDate)}: ${loggedInWin}/${pastOrTodayDates.length} days logged · ${workoutsInWin} workouts · ${gapsInWin} unlogged gap${gapsInWin === 1 ? '' : 's'} · Streak: ${streak}d`;
+
+      // Render Mon–Sun Day Tiles
+      const daysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const gridEl = document.getElementById('daily-tiles-grid');
+      gridEl.innerHTML = dates.map(d => {
+        const [yy, mm, dd] = d.split('-').map(Number);
+        const dowName = daysShort[new Date(yy, mm - 1, dd).getDay()];
+        const entry = logByDate.get(d);
+        const isFuture = d > anchorDate;
+        const isToday = d === todayStr;
+        const isSel = d === selectedDailyDate;
+
+        let borderCls = 'border-[var(--card-border)]';
+        let statusIcon = '<span class="text-[var(--muted-foreground)]">·</span>';
+        let weightHtml = '<div class="text-xs font-mono text-[var(--muted-foreground)]">No log</div>';
+        let subHtml = '<div class="text-xs text-[var(--link)]">+ Log</div>';
+
+        if (isFuture) {
+          borderCls = 'border-[var(--card-border)] border-dashed opacity-50';
+          weightHtml = '<div class="text-xs text-[var(--muted-foreground)]">—</div>';
+          subHtml = '<div class="text-xs text-[var(--muted-foreground)]">Upcoming</div>';
+        } else if (entry) {
+          if (entry.status === 'completed') {
+            statusIcon = '<span class="text-[var(--success)] font-bold">✓</span>';
+          } else if (entry.status === 'missed') {
+            statusIcon = '<span class="text-[var(--warning)] font-bold">✕</span>';
+          } else {
+            statusIcon = '<span class="text-[var(--muted-foreground)]">☾</span>';
+          }
+          weightHtml = `<div class="text-xs sm:text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">${entry.weight.toFixed(2)}</div>`;
+          const dv = deltaByDate.has(d) ? deltaByDate.get(d) : null;
+          if (dv === null) {
+            subHtml = '<div class="text-xs font-mono text-[var(--muted-foreground)]">Start</div>';
+          } else if (dv < 0) {
+            subHtml = `<div class="text-xs font-mono text-[var(--success)]">▼${Math.abs(dv).toFixed(2)}</div>`;
+          } else if (dv > 0) {
+            subHtml = `<div class="text-xs font-mono text-[var(--warning)]">▲${dv.toFixed(2)}</div>`;
+          } else {
+            subHtml = '<div class="text-xs font-mono text-[var(--muted-foreground)]">0.00</div>';
+          }
+        } else {
+          borderCls = 'border-[var(--card-border)] border-dashed';
+        }
+
+        const selCls = isSel ? 'ring-2 ring-[var(--primary)] border-[var(--primary)]' : borderCls;
+
+        return `
+          <button type="button" data-tile-date="${escapeHtml(d)}" class="day-tile text-left p-2 rounded-lg border bg-[var(--background)] transition-colors cursor-pointer space-y-0.5 ${selCls}">
+            <div class="flex items-center justify-between gap-1 text-xs">
+              <span class="${isToday ? 'font-bold text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">${dowName} ${dd}</span>
+              ${statusIcon}
+            </div>
+            ${weightHtml}
+            ${subHtml}
+          </button>
+        `;
+      }).join('');
+
+      gridEl.querySelectorAll('.day-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDailyDate = btn.dataset.tileDate;
+          renderLogDashboard();
+        });
+      });
+
+      // Render Selected Day Snapshot Card
+      const cardEl = document.getElementById('daily-selected-card');
+      const selEntry = logByDate.get(selectedDailyDate);
+      const isSelFuture = selectedDailyDate > anchorDate;
+      const heading = formatDayHeading(selectedDailyDate);
+
+      if (selEntry) {
+        const dv = deltaByDate.has(selectedDailyDate) ? deltaByDate.get(selectedDailyDate) : null;
+        const prevD = prevDateByDate.get(selectedDailyDate);
+        let dvBadge = '';
+        if (dv !== null) {
+          const prevLabel = prevD ? ` vs ${formatShortDate(prevD)}` : '';
+          if (dv < 0) dvBadge = `<span class="text-xs font-mono font-medium text-[var(--success)]">▼ ${Math.abs(dv).toFixed(2)} kg${prevLabel}</span>`;
+          else if (dv > 0) dvBadge = `<span class="text-xs font-mono font-medium text-[var(--warning)]">▲ +${dv.toFixed(2)} kg${prevLabel}</span>`;
+          else dvBadge = `<span class="text-xs font-mono text-[var(--muted-foreground)]">0.00 kg${prevLabel}</span>`;
+        }
+        const estDef = calcEstDeficit(selEntry.cals, selEntry.burnt);
+        const proG = parseProteinGrams(selEntry.cals);
+        const stText = selEntry.status === 'completed' ? '✓ Workout Done' : (selEntry.status === 'missed' ? '✕ Missed Workout' : '☾ Rest / Baseline');
+        const stColor = selEntry.status === 'completed' ? 'text-[var(--success)]' : (selEntry.status === 'missed' ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)]');
+
+        cardEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs sm:text-sm font-semibold text-[var(--foreground)]">${escapeHtml(heading)}</span>
+              <span class="text-xs font-medium ${stColor}">${stText}</span>
+              <span class="text-sm font-bold font-mono text-[var(--foreground)]">${selEntry.weight.toFixed(2)} kg</span>
+              ${dvBadge}
+            </div>
+            <button type="button" id="btn-edit-selected-day" class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer bg-[var(--card)] border border-[var(--border)] text-[var(--link)]">
+              Edit Entry
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">${escapeHtml(selEntry.status === 'missed' ? (selEntry.reason || 'Missed') : (selEntry.session || 'Rest day'))}</span>
+            <span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">Timing: ${escapeHtml(selEntry.timing || '—')}</span>
+            ${selEntry.steps ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">Steps: <strong class="font-mono text-[var(--foreground)]">${Number(selEntry.steps).toLocaleString()}</strong></span>` : ''}
+            ${selEntry.cals ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">Ate: <strong class="text-[var(--foreground)]">${escapeHtml(selEntry.cals)}</strong></span>` : ''}
+            ${proG ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">Protein: <strong class="font-mono text-[var(--foreground)]">${proG} g</strong></span>` : ''}
+            ${selEntry.burnt ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">Active Burnt: <strong class="font-mono text-[var(--foreground)]">${Number(selEntry.burnt).toLocaleString()} kcal</strong></span>` : ''}
+            ${estDef !== null ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] ${estDef >= 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-mono font-medium">${estDef >= 0 ? `Est. Deficit: −${estDef.toLocaleString()} kcal` : `Est. Surplus: +${Math.abs(estDef).toLocaleString()} kcal`}</span>` : ''}
+          </div>
+          ${selEntry.notes ? `<div class="text-xs text-[var(--muted-foreground)]">Note: ${escapeHtml(selEntry.notes)}</div>` : ''}
+        `;
+        document.getElementById('btn-edit-selected-day').addEventListener('click', () => loadEntryIntoForm(selEntry));
+      } else if (isSelFuture) {
+        const [sy, sm, sd] = selectedDailyDate.split('-').map(Number);
+        const dow = new Date(sy, sm - 1, sd).getDay();
+        const planMap = {
+          0: 'Sun (Optional) · Mobility, Core & Active Recovery',
+          1: 'Mon · Push Strength + Badminton #1',
+          2: 'Tue · Pull Strength & Arms',
+          3: 'Wed · Lower & Badminton Power',
+          4: 'Thu · Shoulders, Calisthenics & Arms',
+          5: 'Fri · Express Upper + Badminton #2',
+          6: 'Sat (Optional) · Athletic Lower, Core & Conditioning'
+        };
+        cardEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">${escapeHtml(heading)}</span>
+              <span class="text-[var(--muted-foreground)] ml-2">Upcoming · Planned: ${escapeHtml(planMap[dow] || '')}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        cardEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <span class="font-semibold text-[var(--foreground)]">${escapeHtml(heading)}</span>
+              <span class="text-[var(--muted-foreground)] ml-2">No check-in logged for this day (gap day).</span>
+            </div>
+            <button type="button" id="btn-log-selected-day" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+              + Log This Day
+            </button>
+          </div>
+        `;
+        document.getElementById('btn-log-selected-day').addEventListener('click', () => startNewEntryForDate(selectedDailyDate));
+      }
+
+      // Render Daily Metric Bar Chart across non-future dates in the window
+      renderDailyBars(pastOrTodayDates, logByDate, deltaByDate);
+    }
+
+    function renderDailyBars(barDates, logByDate, deltaByDate) {
+      const svg = document.getElementById('daily-bars-svg');
+      const captionEl = document.getElementById('daily-bar-caption');
+      const W = 720, H = 195;
+      const padL = 52, padR = 20, padT = 22, padB = 34;
+      const innerW = W - padL - padR;
+      const innerH = H - padT - padB;
+
+      const items = barDates.map(d => {
+        const entry = logByDate.get(d);
+        let val = null;
+        if (entry) {
+          if (dailyMetric === 'delta') val = deltaByDate.has(d) ? deltaByDate.get(d) : null;
+          else if (dailyMetric === 'deficit') val = calcEstDeficit(entry.cals, entry.burnt);
+          else if (dailyMetric === 'steps') val = entry.steps ? Number(entry.steps) : null;
+          else if (dailyMetric === 'protein') val = parseProteinGrams(entry.cals);
+        }
+        return { date: d, val, entry };
+      });
+
+      const captions = {
+        delta: 'Day-over-day weight change vs. prior check-in (green down-bars = weight drop, amber up-bars = water/food bump).',
+        deficit: 'Estimated daily deficit (BMR 1,860 + 0.8 × Active − Eaten) vs. 800 kcal/day fat-loss target.',
+        steps: 'Daily step count vs. 10,000 steps/day NEAT goal (empty slots = unlogged days).',
+        protein: 'Daily protein intake parsed from Calories Eaten / Protein vs. 155 g/day muscle-retention target.'
+      };
+      captionEl.textContent = captions[dailyMetric] || '';
+
+      const validVals = items.map(i => i.val).filter(v => v !== null && !isNaN(v));
+      if (!validVals.length) {
+        svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="13">No ${escapeHtml(dailyMetric)} entries in this window yet — log a day above to populate bars.</text>`;
+        return;
+      }
+
+      let out = '';
+      const slotW = innerW / Math.max(1, items.length);
+      const barW = Math.max(8, Math.min(28, slotW * 0.64));
+      const labelStep = items.length <= 14 ? 2 : 4;
+      const minGapEnd = Math.max(2, Math.ceil(labelStep / 2));
+      const showDateLabel = idx => idx === 0 || idx === items.length - 1 || (idx % labelStep === 0 && (items.length - 1 - idx) >= minGapEnd);
+
+      if (dailyMetric === 'delta') {
+        // Diverging bar chart around 0 kg (negative drops go down in green, positive bumps go up in amber)
+        const maxAbs = Math.max(0.8, ...validVals.map(v => Math.abs(v)));
+        const bound = Math.ceil(maxAbs * 2) / 2;
+        const yPos = v => padT + ((bound - v) / (2 * bound)) * innerH;
+        const yZero = yPos(0);
+
+        [-bound, 0, bound].forEach(v => {
+          const y = yPos(v);
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? 'var(--muted-foreground)' : 'var(--card-border)'}" stroke-dasharray="${v === 0 ? '' : '3 3'}" opacity="${v === 0 ? '0.8' : '0.7'}" />`;
+          out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v > 0 ? '+' : ''}${v.toFixed(1)}</text>`;
+        });
+
+        items.forEach((it, idx) => {
+          const cx = padL + idx * slotW + slotW / 2;
+          const x = cx - barW / 2;
+          const isSel = it.date === selectedDailyDate;
+          if (it.val !== null) {
+            const yVal = yPos(it.val);
+            const yTop = Math.min(yZero, yVal);
+            const bh = Math.max(3, Math.abs(yVal - yZero));
+            const col = it.val <= 0 ? 'var(--success)' : 'var(--warning)';
+            out += `<rect data-bar-date="${escapeHtml(it.date)}" class="daily-bar cursor-pointer" x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="${isSel ? '1' : '0.82'}" stroke="${isSel ? 'var(--foreground)' : 'none'}" stroke-width="1.5"><title>${escapeHtml(it.date)}: ${it.val > 0 ? '+' : ''}${it.val.toFixed(2)} kg</title></rect>`;
+          } else {
+            out += `<rect data-bar-date="${escapeHtml(it.date)}" class="daily-bar cursor-pointer" x="${x.toFixed(1)}" y="${(yZero - 2).toFixed(1)}" width="${barW.toFixed(1)}" height="4" rx="2" fill="var(--card-border)" opacity="0.45"><title>${escapeHtml(it.date)}: No delta</title></rect>`;
+          }
+          if (showDateLabel(idx)) {
+            out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${isSel ? 'var(--foreground)' : 'var(--muted-foreground)'}" font-size="12" font-weight="${isSel ? '700' : '400'}">${formatShortDate(it.date).replace(' ', '\u00A0')}</text>`;
+          }
+        });
+      } else {
+        const cfg = {
+          deficit: { target: 800, targetLabel: '800 kcal goal', unit: 'kcal', minMax: 1200, fmt: v => `${v}` },
+          steps: { target: 10000, targetLabel: '10k goal', unit: 'steps', minMax: 12000, fmt: v => `${(v / 1000).toFixed(0)}k` },
+          protein: { target: 155, targetLabel: '155g goal', unit: 'g', minMax: 180, fmt: v => `${v}g` }
+        }[dailyMetric];
+
+        const rawMin = Math.min(0, ...validVals);
+        const minVal = rawMin < 0 ? Math.floor(rawMin * 1.15) : 0;
+        const maxVal = Math.max(cfg.minMax, Math.ceil(Math.max(...validVals) * 1.12));
+        const yPos = v => padT + ((maxVal - v) / Math.max(1, maxVal - minVal)) * innerH;
+        const yZero = yPos(0);
+
+        [0, Math.round(maxVal / 2), maxVal].forEach(v => {
+          const y = yPos(v);
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 && minVal < 0 ? 'var(--muted-foreground)' : 'var(--card-border)'}" stroke-dasharray="${v === 0 && minVal < 0 ? '' : '3 3'}" />`;
+          out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${cfg.fmt(v)}</text>`;
+        });
+
+        // Target reference line
+        const yTarget = yPos(cfg.target);
+        out += `<line x1="${padL}" y1="${yTarget}" x2="${W - padR}" y2="${yTarget}" stroke="var(--success)" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85" />`;
+        out += `<text x="${W - padR - 4}" y="${Math.max(padT + 10, yTarget - 5)}" text-anchor="end" fill="var(--success)" font-size="12" font-weight="600">${cfg.targetLabel}</text>`;
+
+        items.forEach((it, idx) => {
+          const cx = padL + idx * slotW + slotW / 2;
+          const x = cx - barW / 2;
+          const isSel = it.date === selectedDailyDate;
+          if (it.val !== null) {
+            const yVal = yPos(it.val);
+            const yTop = Math.min(yZero, yVal);
+            const bh = Math.max(3, Math.abs(yVal - yZero));
+            let col = 'var(--chart-1)';
+            if (dailyMetric === 'deficit') col = it.val >= cfg.target ? 'var(--success)' : (it.val >= 0 ? 'var(--chart-1)' : 'var(--warning)');
+            else if (dailyMetric === 'steps') col = it.val >= cfg.target ? 'var(--success)' : (it.val >= 8000 ? 'var(--chart-1)' : 'var(--warning)');
+            else if (dailyMetric === 'protein') col = it.val >= 140 ? 'var(--success)' : (it.val >= 95 ? 'var(--chart-1)' : 'var(--warning)');
+            out += `<rect data-bar-date="${escapeHtml(it.date)}" class="daily-bar cursor-pointer" x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="${isSel ? '1' : '0.84'}" stroke="${isSel ? 'var(--foreground)' : 'none'}" stroke-width="1.5"><title>${escapeHtml(it.date)}: ${it.val.toLocaleString()} ${cfg.unit}</title></rect>`;
+          } else {
+            out += `<rect data-bar-date="${escapeHtml(it.date)}" class="daily-bar cursor-pointer" x="${x.toFixed(1)}" y="${(yZero - 3).toFixed(1)}" width="${barW.toFixed(1)}" height="3" rx="1.5" fill="var(--card-border)" opacity="0.5"><title>${escapeHtml(it.date)}: Not logged</title></rect>`;
+          }
+          if (showDateLabel(idx)) {
+            out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${isSel ? 'var(--foreground)' : 'var(--muted-foreground)'}" font-size="12" font-weight="${isSel ? '700' : '400'}">${formatShortDate(it.date).replace(' ', '\u00A0')}</text>`;
+          }
+        });
+      }
+
+      svg.innerHTML = out;
+      svg.querySelectorAll('.daily-bar').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedDailyDate = el.dataset.barDate;
+          renderLogDashboard();
+        });
+      });
     }
 
     // Export / Import buttons
